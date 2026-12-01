@@ -1,0 +1,1112 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><title>My tips for working with Elmish · Maxime Mangel</title><meta name="description" content="Tips on commands, modelling your state, parent and child components, and extending the Elmish API." /><link rel="canonical" href="https://mangelmaxime.fr/blog/2018/my-tips-for-working-with-elmish/" /><meta property="og:url" content="https://mangelmaxime.fr/blog/2018/my-tips-for-working-with-elmish/" /><meta property="og:site_name" content="Maxime Mangel" /><meta property="og:locale" content="en" /><meta name="twitter:card" content="summary_large_image" /><meta property="og:description" content="Tips on commands, modelling your state, parent and child components, and extending the Elmish API." /><meta property="og:title" content="My tips for working with Elmish" /><meta property="og:type" content="article" /><link rel="icon" type="image/svg+xml" href="/favicon.svg" /><link rel="icon" sizes="16x16 32x32 48x48" href="/favicon.ico" /><link rel="apple-touch-icon" href="/apple-touch-icon.png" /><link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="" /><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,400..900&amp;family=Caveat:wght@600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" /><link rel="alternate" type="application/atom+xml" title="Maxime Mangel · blog" href="/feed.xml" /><script>(()=>{var o="nacara-theme",r=["light","dark","system"],s=matchMedia("(prefers-color-scheme: dark)"),a=()=>{try{let e=localStorage.getItem(o);return r.includes(e)?e:"system"}catch{return"system"}},c=e=>{let t=document.documentElement;t.dataset.themeSetting=e,t.dataset.theme=e==="system"?s.matches?"dark":"light":e};c(a());})();
+</script><link rel="stylesheet" href="/assets/live-example/live-example.css" /><link rel="stylesheet" href="/assets/nacara-core-content.6cb028c2.css" /><link rel="stylesheet" href="/assets/site.c7cd4291.css" /></head><body class="page-post"><svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="ink" x="-5%" y="-10%" width="110%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="4" result="noise" /><feDisplacementMap in="SourceGraphic" in2="noise" scale="1.4" result="rough" /><feColorMatrix in="noise" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.2 2.05" result="speckle" /><feComposite in="rough" in2="speckle" operator="in" /></filter></svg><a class="skip-link" href="#main">Skip to content</a><header class="site-head"><a class="site-name" href="/"><svg class="site-mark" width="24" height="24" viewBox="0 0 16 16" aria-hidden="true"><path class="site-mark__deck" d="M1 2H15V12H13V8A2 2 0 0 0 9 8V12H7V8A2 2 0 0 0 3 8V12H1Z" /><path class="site-mark__water" d="M1 13H15V14H1Z" /></svg><span>Maxime Mangel</span></a><nav class="site-nav" aria-label="Main"><a href="/blog/" aria-current="page">Blog</a><a href="/projects/">Projects</a><a href="/support/">Work with me</a><a href="/about/">About</a><a class="site-nav__contact" href="/contact/">Say hello</a><button class="site-nav__search" type="button" title="Search posts (Ctrl+K)" aria-label="Search posts" aria-keyshortcuts="Control+K Meta+K" data-search-open><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg></button></nav></header><div class="search" data-search data-search-index="/assets/search.json" hidden=""><div class="search__panel" role="dialog" aria-label="Search the blog" aria-modal><button class="search__close" type="button" title="Close search" aria-label="Close search" data-search-close><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button><input class="search__input" type="search" placeholder="Search the blog…" aria-label="Search the blog" role="combobox" aria-expanded aria-controls="search-results" aria-autocomplete="list" data-search-input /><div class="search__results" id="search-results" role="listbox" aria-label="Posts" data-search-results></div><p class="search__hint"><kbd data-search-mod>Ctrl</kbd> <kbd>K</kbd> opens search on any page. <kbd>↑</kbd><kbd>↓</kbd> move through the results. <kbd>Esc</kbd> closes it.</p></div></div><main id="main" tabindex="-1"><article><header class="post-head"><h1 class="post-title">My tips for working with Elmish</h1><div class="post-meta"><time datetime="2018-12-16">16 December 2018</time><span>19 min read</span><span class="tags"><span class="tags__hash" aria-hidden="true"></span><a href="/blog/tag/fable/">Fable</a><a href="/blog/tag/elmish/">Elmish</a></span></div></header><div class="post-grid"><details class="toc" open=""><summary>On this page</summary><ol><li data-level="2"><a href="#commands" data-nacara-toc-link><span>Commands</span></a></li><li data-level="3"><a href="#basic-usage" data-nacara-toc-link><span>Basic usage</span></a></li><li data-level="2"><a href="#model-your-model-according-to-your-needs" data-nacara-toc-link><span>Model your Model according to your needs</span></a></li><li data-level="2"><a href="#everything-is-a-function" data-nacara-toc-link><span>Everything is a function</span></a></li><li data-level="3"><a href="#pass-data-as-an-argument" data-nacara-toc-link><span>Pass data as an argument</span></a></li><li data-level="3"><a href="#pass-a-record-as-an-argument" data-nacara-toc-link><span>Pass a record as an argument</span></a></li><li data-level="3"><a href="#use-helper-functions-to-work-with-your-domain" data-nacara-toc-link><span>Use helper functions to work with your Domain</span></a></li><li data-level="3"><a href="#make-public-the-bare-minimum" data-nacara-toc-link><span>Make public the bare minimum</span></a></li><li data-level="3"><a href="#make-the-child-communicate-with-the-parent" data-nacara-toc-link><span>Make the child communicate with the parent</span></a></li><li data-level="3"><a href="#schedule-a-parent-message-in-a-child-component" data-nacara-toc-link><span>Schedule a parent message in a child component</span></a></li><li data-level="3"><a href="#use-several-views-for-the-same-component" data-nacara-toc-link><span>Use several views for the same component</span></a></li><li data-level="2"><a href="#extend-the-elmish-api" data-nacara-toc-link><span>Extend the Elmish API</span></a></li><li data-level="3"><a href="#disclaimer" data-nacara-toc-link><span>Disclaimer</span></a></li><li data-level="3"><a href="#program-composition" data-nacara-toc-link><span>Program composition</span></a></li><li data-level="3"><a href="#custom-commands" data-nacara-toc-link><span>Custom commands</span></a></li><li data-level="2"><a href="#refine-your-user-experience" data-nacara-toc-link><span>Refine your user experience</span></a></li><li data-level="2"><a href="#conclusion" data-nacara-toc-link><span>Conclusion</span></a></li></ol></details><div class="post-col"><div class="post"><aside class="nacara-callout" data-kind="note"><p>This post was first published on <a href="https://medium.com/@MangelMaxime/my-tips-for-working-with-elmish-ab8d193d52fd">Medium</a> on 16 December 2018. The code targets Elmish 2. Some commands, like <code>Cmd.ofAsync</code>, were renamed in later versions.</p></aside><div><p><em>This article is intended for people who are already familiar with the MVU architecture. You can learn more about it on the <a href="https://elmish.github.io/elmish/">Elmish website</a>.</em></p><p>I am one of the maintainers of Elmish and I created several <a href="http://fable.io">Fable</a> / Elmish libraries and applications. When doing so, I needed to understand Elmish deeply and I want to take the opportunity of the <a href="https://sergeytihon.com/2018/10/22/f-advent-calendar-in-english-2018/"><em>F# Advent Calendar</em></a> to share with you my tips and knowledge.</p><p>I will be covering a lot in this article, so grab yourself a cup of tea 🍵, take a deep breath 💨 and let’s get started 🏁.</p><h2 id="commands">Commands<a class="nacara-heading-anchor" href="#commands" aria-label="Link to this section" data-pagefind-ignore></a></h2><p>A command is a container for a function that Elmish executes immediately, but which may schedule the dispatch of a message at any time.</p><p>For example:</p><ul><li>Issue a new Message immediately</li><li>Make an HTTP call and then return the result in your application via a Message</li><li>Save data in your storage</li></ul><h3 id="basic-usage">Basic usage<a class="nacara-heading-anchor" href="#basic-usage" aria-label="Link to this section" data-pagefind-ignore></a></h3><p>In this section, I will cover all the default functions offered by Elmish and show an example of each.</p><p>Use <code>Cmd.none</code> to schedule no Commands.</p><figure class="nacara-code" data-nacara-code data-language="fsharp" data-frame="code" data-source="type Model =
+    { Tick : int }
+
+type Msg =
+    | Tick
+
+let private update msg model =
+    match msg with
+    | Tick -&gt;
+        { model with Tick = model.Tick + 1 }, Cmd.none"><figcaption class="nacara-code__title">cmd_none.fsx</figcaption><div class="nacara-code__body" data-nacara-code-body><pre><code><span class="nacara-code__line"><span class="tok-keyword">type</span> <span class="tok-type">Model</span> <span class="tok-operator">=</span>
+</span><span class="nacara-code__line">    <span class="tok-punctuation">{</span> <span class="tok-property">Tick</span> <span class="tok-punctuation">:</span> <span class="tok-type">int</span> <span class="tok-punctuation">}</span>
+</span><span class="nacara-code__line">
+</span><span class="nacara-code__line"><span class="tok-keyword">type</span> <span class="tok-type">Msg</span> <span class="tok-operator">=</span>
+</span><span class="nacara-code__line">    <span class="tok-keyword">|</span> <span class="tok-constructor">Tick</span>
+</span><span class="nacara-code__line">
+</span><span class="nacara-code__line"><span class="tok-keyword">let</span> <span class="tok-keyword">private</span> <span class="tok-function">update</span> <span class="tok-parameter">msg</span> <span class="tok-parameter">model</span> <span class="tok-operator">=</span>
+</span><span class="nacara-code__line">    <span class="tok-keyword">match</span> msg <span class="tok-keyword">with</span>
+</span><span class="nacara-code__line">    <span class="tok-keyword">|</span> <span class="tok-constructor">Tick</span> <span class="tok-keyword">-></span>
+</span><span class="nacara-code__line">        <span class="tok-punctuation">{</span> model <span class="tok-keyword">with</span> <span class="tok-property">Tick</span> <span class="tok-operator">=</span> model<span class="tok-punctuation">.</span><span class="tok-property">Tick</span> <span class="tok-operator">+</span> <span class="tok-constant">1</span> <span class="tok-punctuation">},</span> <span class="tok-type">Cmd</span><span class="tok-punctuation">.</span><span class="tok-property">none</span>
+</span></code></pre><button class="nacara-code__copy" data-nacara-code-copy type="button" aria-label="Copy code"><svg class="nacara-code__copy-idle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15V5a2 2 0 0 1 2-2h10" /></svg><svg class="nacara-code__copy-done" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg></button></div></figure><p>Use <code>Cmd.ofMsg</code> to schedule another message directly, it can be seen as a way to chain messages.</p><figure class="nacara-code" data-nacara-code data-language="fsharp" data-frame="code" data-source="type Model =
+    { Value : string }
+
+type Msg =
+    | ChangeValue of string
+    | ValidateData
+
+let private update msg model =
+    match msg with
+    | ChangeValue newValue -&gt;
+        { model with Value = newValue }, Cmd.ofMsg ValidateData"><figcaption class="nacara-code__title">cmd_of_msg.fsx</figcaption><div class="nacara-code__body" data-nacara-code-body><pre><code><span class="nacara-code__line"><span class="tok-keyword">type</span> <span class="tok-type">Model</span> <span class="tok-operator">=</span>
+</span><span class="nacara-code__line">    <span class="tok-punctuation">{</span> <span class="tok-property">Value</span> <span class="tok-punctuation">:</span> <span class="tok-type">string</span> <span class="tok-punctuation">}</span>
+</span><span class="nacara-code__line">
+</span><span class="nacara-code__line"><span class="tok-keyword">type</span> <span class="tok-type">Msg</span> <span class="tok-operator">=</span>
+</span><span class="nacara-code__line">    <span class="tok-keyword">|</span> <span class="tok-constructor">ChangeValue</span> <span class="tok-keyword">of</span> <span class="tok-type">string</span>
+</span><span class="nacara-code__line">    <span class="tok-keyword">|</span> <span class="tok-constructor">ValidateData</span>
+</span><span class="nacara-code__line">
+</span><span class="nacara-code__line"><span class="tok-keyword">let</span> <span class="tok-keyword">private</span> <span class="tok-function">update</span> <span class="tok-parameter">msg</span> <span class="tok-parameter">model</span> <span class="tok-operator">=</span>
+</span><span class="nacara-code__line">    <span class="tok-keyword">match</span> msg <span class="tok-keyword">with</span>
+</span><span class="nacara-code__line">    <span class="tok-keyword">|</span> <span class="tok-constructor">ChangeValue</span> <span class="tok-variable">newValue</span> <span class="tok-keyword">-></span>
+</span><span class="nacara-code__line">        <span class="tok-punctuation">{</span> model <span class="tok-keyword">with</span> <span class="tok-property">Value</span> <span class="tok-operator">=</span> newValue <span class="tok-punctuation">},</span> <span class="tok-type">Cmd</span><span class="tok-punctuation">.</span><span class="tok-property">ofMsg</span> ValidateData
+</span></code></pre><button class="nacara-code__copy" data-nacara-code-copy type="button" aria-label="Copy code"><svg class="nacara-code__copy-idle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15V5a2 2 0 0 1 2-2h10" /></svg><svg class="nacara-code__copy-done" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg></button></div></figure><p>Use <code>Cmd.map</code> to map a command to another type. In general, you use this function when working with nested components.</p><figure class="nacara-code" data-nacara-code data-language="fsharp" data-frame="code" data-source="type Model =
+    { Timeline : Timeline.Model }
+
+type Msg =
+   | TimelineMsg of Timeline.Msg
+
+let private update (msg : Msg) (model : Model) : Model * Cmd&lt;Msg&gt; =
+    match msg with
+    | TimelineMsg timelineMsg -&gt;
+        let (timelineModel, timelineCmd) = Timeline.update timelineMsg model.Timeline
+        { Timeline = timelineModel }, Cmd.map TimelineMsg timelineCmd"><figcaption class="nacara-code__title">cmd_map.fsx</figcaption><div class="nacara-code__body" data-nacara-code-body><pre><code><span class="nacara-code__line"><span class="tok-keyword">type</span> <span class="tok-type">Model</span> <span class="tok-operator">=</span>
+</span><span class="nacara-code__line">    <span class="tok-punctuation">{</span> <span class="tok-property">Timeline</span> <span class="tok-punctuation">:</span> <span class="tok-type">Timeline</span><span class="tok-punctuation">.</span><span class="tok-type">Model</span> <span class="tok-punctuation">}</span>
+</span><span class="nacara-code__line">
+</span><span class="nacara-code__line"><span class="tok-keyword">type</span> <span class="tok-type">Msg</span> <span class="tok-operator">=</span>
+</span><span class="nacara-code__line">   <span class="tok-keyword">|</span> <span class="tok-constructor">TimelineMsg</span> <span class="tok-keyword">of</span> <span class="tok-type">Timeline</span><span class="tok-punctuation">.</span><span class="tok-type">Msg</span>
+</span><span class="nacara-code__line">
+</span><span class="nacara-code__line"><span class="tok-keyword">let</span> <span class="tok-keyword">private</span> <span class="tok-function">update</span> <span class="tok-punctuation">(</span><span class="tok-parameter">msg</span> <span class="tok-punctuation">:</span> <span class="tok-type">Msg</span><span class="tok-punctuation">)</span> <span class="tok-punctuation">(</span><span class="tok-parameter">model</span> <span class="tok-punctuation">:</span> <span class="tok-type">Model</span><span class="tok-punctuation">)</span> <span class="tok-punctuation">:</span> <span class="tok-type">Model</span> <span class="tok-operator">*</span> <span class="tok-type">Cmd</span><span class="tok-operator">&lt;</span><span class="tok-type">Msg</span><span class="tok-operator">></span> <span class="tok-operator">=</span>
+</span><span class="nacara-code__line">    <span class="tok-keyword">match</span> msg <span class="tok-keyword">with</span>
+</span><span class="nacara-code__line">    <span class="tok-keyword">|</span> <span class="tok-constructor">TimelineMsg</span> <span class="tok-variable">timelineMsg</span> <span class="tok-keyword">-></span>
+</span><span class="nacara-code__line">        <span class="tok-keyword">let</span> <span class="tok-punctuation">(</span><span class="tok-function">timelineModel</span><span class="tok-punctuation">,</span> <span class="tok-function">timelineCmd</span><span class="tok-punctuation">)</span> <span class="tok-operator">=</span> <span class="tok-type">Timeline</span><span class="tok-punctuation">.</span><span class="tok-property">update</span> timelineMsg model<span class="tok-punctuation">.</span><span class="tok-property">Timeline</span>
+</span><span class="nacara-code__line">        <span class="tok-punctuation">{</span> <span class="tok-property">Timeline</span> <span class="tok-operator">=</span> timelineModel <span class="tok-punctuation">},</span> <span class="tok-type">Cmd</span><span class="tok-punctuation">.</span><span class="tok-property">map</span> TimelineMsg timelineCmd
+</span></code></pre><button class="nacara-code__copy" data-nacara-code-copy type="button" aria-label="Copy code"><svg class="nacara-code__copy-idle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15V5a2 2 0 0 1 2-2h10" /></svg><svg class="nacara-code__copy-done" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg></button></div></figure><p>Use <code>Cmd.ofAsync</code> to evaluate an <code>async</code> block and map the result into success or error (of exception).</p><figure class="nacara-code" data-nacara-code data-language="fsharp" data-frame="code" data-source="type Model =
+    { InputValue : string
+      UpperValue : string }
+
+type Msg =
+    | ToUpper of string
+    | OnUpperResult of string
+    | OnUpperError of exn
+
+let private update (msg : Msg) (model : Model) =
+    match msg with
+    | ToUpper txt -&gt;
+        let asyncUpper (txt : string) =
+            async {
+                do! Async.Sleep 1000
+
+                return txt.ToUpper()
+            }
+
+        model, Cmd.ofAsync asyncUpper txt OnUpperResult OnUpperError
+
+    | OnUpperResult result -&gt;
+        { model with UpperValue = result }, Cmd.none
+
+    | OnUpperError error -&gt;
+        Browser.console.error error
+        model, Cmd.none"><figcaption class="nacara-code__title">cmd_async.fsx</figcaption><div class="nacara-code__body" data-nacara-code-body><pre><code><span class="nacara-code__line"><span class="tok-keyword">type</span> <span class="tok-type">Model</span> <span class="tok-operator">=</span>
+</span><span class="nacara-code__line">    <span class="tok-punctuation">{</span> <span class="tok-property">InputValue</span> <span class="tok-punctuation">:</span> <span class="tok-type">string</span>
+</span><span class="nacara-code__line">      <span class="tok-property">UpperValue</span> <span class="tok-punctuation">:</span> <span class="tok-type">string</span> <span class="tok-punctuation">}</span>
+</span><span class="nacara-code__line">
+</span><span class="nacara-code__line"><span class="tok-keyword">type</span> <span class="tok-type">Msg</span> <span class="tok-operator">=</span>
+</span><span class="nacara-code__line">    <span class="tok-keyword">|</span> <span class="tok-constructor">ToUpper</span> <span class="tok-keyword">of</span> <span class="tok-type">string</span>
+</span><span class="nacara-code__line">    <span class="tok-keyword">|</span> <span class="tok-constructor">OnUpperResult</span> <span class="tok-keyword">of</span> <span class="tok-type">string</span>
+</span><span class="nacara-code__line">    <span class="tok-keyword">|</span> <span class="tok-constructor">OnUpperError</span> <span class="tok-keyword">of</span> <span class="tok-type">exn</span>
+</span><span class="nacara-code__line">
+</span><span class="nacara-code__line"><span class="tok-keyword">let</span> <span class="tok-keyword">private</span> <span class="tok-function">update</span> <span class="tok-punctuation">(</span><span class="tok-parameter">msg</span> <span class="tok-punctuation">:</span> <span class="tok-type">Msg</span><span class="tok-punctuation">)</span> <span class="tok-punctuation">(</span><span class="tok-parameter">model</span> <span class="tok-punctuation">:</span> <span class="tok-type">Model</span><span class="tok-punctuation">)</span> <span class="tok-operator">=</span>
+</span><span class="nacara-code__line">    <span class="tok-keyword">match</span> msg <span class="tok-keyword">with</span>
+</span><span class="nacara-code__line">    <span class="tok-keyword">|</span> <span class="tok-constructor">ToUpper</span> <span class="tok-variable">txt</span> <span class="tok-keyword">-></span>
+</span><span class="nacara-code__line">        <span class="tok-keyword">let</span> <span class="tok-function">asyncUpper</span> <span class="tok-punctuation">(</span><span class="tok-parameter">txt</span> <span class="tok-punctuation">:</span> <span class="tok-type">string</span><span class="tok-punctuation">)</span> <span class="tok-operator">=</span>
+</span><span class="nacara-code__line">            <span class="tok-keyword">async</span> <span class="tok-punctuation">{</span>
+</span><span class="nacara-code__line">                <span class="tok-keyword">do!</span> <span class="tok-type">Async</span><span class="tok-punctuation">.</span><span class="tok-property">Sleep</span> <span class="tok-constant">1000</span>
+</span><span class="nacara-code__line">
+</span><span class="nacara-code__line">                <span class="tok-keyword">return</span> txt<span class="tok-punctuation">.</span><span class="tok-property">ToUpper</span><span class="tok-constant">()</span>
+</span><span class="nacara-code__line">            <span class="tok-punctuation">}</span>
+</span><span class="nacara-code__line">
+</span><span class="nacara-code__line">        model<span class="tok-punctuation">,</span> <span class="tok-type">Cmd</span><span class="tok-punctuation">.</span><span class="tok-property">ofAsync</span> asyncUpper txt OnUpperResult OnUpperError
+</span><span class="nacara-code__line">
+</span><span class="nacara-code__line">    <span class="tok-keyword">|</span> <span class="tok-constructor">OnUpperResult</span> <span class="tok-variable">result</span> <span class="tok-keyword">-></span>
+</span><span class="nacara-code__line">        <span class="tok-punctuation">{</span> model <span class="tok-keyword">with</span> <span class="tok-property">UpperValue</span> <span class="tok-operator">=</span> result <span class="tok-punctuation">},</span> <span class="tok-type">Cmd</span><span class="tok-punctuation">.</span><span class="tok-property">none</span>
+</span><span class="nacara-code__line">
+</span><span class="nacara-code__line">    <span class="tok-keyword">|</span> <span class="tok-constructor">OnUpperError</span> <span class="tok-variable">error</span> <span class="tok-keyword">-></span>
+</span><span class="nacara-code__line">        <span class="tok-type">Browser</span><span class="tok-punctuation">.</span>console<span class="tok-punctuation">.</span><span class="tok-property">error</span> error
+</span><span class="nacara-code__line">        model<span class="tok-punctuation">,</span> <span class="tok-type">Cmd</span><span class="tok-punctuation">.</span><span class="tok-property">none</span>
+</span></code></pre><button class="nacara-code__copy" data-nacara-code-copy type="button" aria-label="Copy code"><svg class="nacara-code__copy-idle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15V5a2 2 0 0 1 2-2h10" /></svg><svg class="nacara-code__copy-done" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg></button></div></figure><p>Use <code>Cmd.ofFunc</code> to evaluate a simple function and map the result into success or error (of exception).</p><figure class="nacara-code" data-nacara-code data-language="fsharp" data-frame="code" data-source='type Model =
+    { CurrentRoute : Route
+      Value : string
+      Tick : int
+      UpperValue : string }
+
+type Msg =
+    | Save of string
+    | OnSaveSuccess of bool
+    | OnSaveError of exn
+
+let private update (msg : Msg) (model : Model) =
+    match msg with
+    | Save txt -&gt;
+        let save (txt : string) =
+            // If there is an error, an exception will be thrown and captured by Cmd.ofFunc
+            Browser.localStorage.setItem("my-app.input", txt)
+            true
+
+        model, Cmd.ofFunc save txt OnSaveSuccess OnSaveError
+
+    | OnSaveSuccess result -&gt;
+        // Here we can notify the user that the save succeeded
+        model, Cmd.none
+
+    | OnSaveError error -&gt;
+        // Here we can notifu the user that the save failed
+        Browser.console.error error
+        model, Cmd.none'><figcaption class="nacara-code__title">cmd_of_func.fsx</figcaption><div class="nacara-code__body" data-nacara-code-body><pre><code><span class="nacara-code__line"><span class="tok-keyword">type</span> <span class="tok-type">Model</span> <span class="tok-operator">=</span>
+</span><span class="nacara-code__line">    <span class="tok-punctuation">{</span> <span class="tok-property">CurrentRoute</span> <span class="tok-punctuation">:</span> <span class="tok-type">Route</span>
+</span><span class="nacara-code__line">      <span class="tok-property">Value</span> <span class="tok-punctuation">:</span> <span class="tok-type">string</span>
+</span><span class="nacara-code__line">      <span class="tok-property">Tick</span> <span class="tok-punctuation">:</span> <span class="tok-type">int</span>
+</span><span class="nacara-code__line">      <span class="tok-property">UpperValue</span> <span class="tok-punctuation">:</span> <span class="tok-type">string</span> <span class="tok-punctuation">}</span>
+</span><span class="nacara-code__line">
+</span><span class="nacara-code__line"><span class="tok-keyword">type</span> <span class="tok-type">Msg</span> <span class="tok-operator">=</span>
+</span><span class="nacara-code__line">    <span class="tok-keyword">|</span> <span class="tok-constructor">Save</span> <span class="tok-keyword">of</span> <span class="tok-type">string</span>
+</span><span class="nacara-code__line">    <span class="tok-keyword">|</span> <span class="tok-constructor">OnSaveSuccess</span> <span class="tok-keyword">of</span> <span class="tok-type">bool</span>
+</span><span class="nacara-code__line">    <span class="tok-keyword">|</span> <span class="tok-constructor">OnSaveError</span> <span class="tok-keyword">of</span> <span class="tok-type">exn</span>
+</span><span class="nacara-code__line">
+</span><span class="nacara-code__line"><span class="tok-keyword">let</span> <span class="tok-keyword">private</span> <span class="tok-function">update</span> <span class="tok-punctuation">(</span><span class="tok-parameter">msg</span> <span class="tok-punctuation">:</span> <span class="tok-type">Msg</span><span class="tok-punctuation">)</span> <span class="tok-punctuation">(</span><span class="tok-parameter">model</span> <span class="tok-punctuation">:</span> <span class="tok-type">Model</span><span class="tok-punctuation">)</span> <span class="tok-operator">=</span>
+</span><span class="nacara-code__line">    <span class="tok-keyword">match</span> msg <span class="tok-keyword">with</span>
+</span><span class="nacara-code__line">    <span class="tok-keyword">|</span> <span class="tok-constructor">Save</span> <span class="tok-variable">txt</span> <span class="tok-keyword">-></span>
+</span><span class="nacara-code__line">        <span class="tok-keyword">let</span> <span class="tok-function">save</span> <span class="tok-punctuation">(</span><span class="tok-parameter">txt</span> <span class="tok-punctuation">:</span> <span class="tok-type">string</span><span class="tok-punctuation">)</span> <span class="tok-operator">=</span>
+</span><span class="nacara-code__line">            <span class="tok-comment">// If there is an error, an exception will be thrown and captured by Cmd.ofFunc</span>
+</span><span class="nacara-code__line">            <span class="tok-type">Browser</span><span class="tok-punctuation">.</span>localStorage<span class="tok-punctuation">.</span><span class="tok-property">setItem</span><span class="tok-punctuation">(</span><span class="tok-string">"my-app.input"</span><span class="tok-punctuation">,</span> txt<span class="tok-punctuation">)</span>
+</span><span class="nacara-code__line">            <span class="tok-constant">true</span>
+</span><span class="nacara-code__line">
+</span><span class="nacara-code__line">        model<span class="tok-punctuation">,</span> <span class="tok-type">Cmd</span><span class="tok-punctuation">.</span><span class="tok-property">ofFunc</span> save txt OnSaveSuccess OnSaveError
+</span><span class="nacara-code__line">
+</span><span class="nacara-code__line">    <span class="tok-keyword">|</span> <span class="tok-constructor">OnSaveSuccess</span> <span class="tok-variable">result</span> <span class="tok-keyword">-></span>
+</span><span class="nacara-code__line">        <span class="tok-comment">// Here we can notify the user that the save succeeded</span>
+</span><span class="nacara-code__line">        model<span class="tok-punctuation">,</span> <span class="tok-type">Cmd</span><span class="tok-punctuation">.</span><span class="tok-property">none</span>
+</span><span class="nacara-code__line">
+</span><span class="nacara-code__line">    <span class="tok-keyword">|</span> <span class="tok-constructor">OnSaveError</span> <span class="tok-variable">error</span> <span class="tok-keyword">-></span>
+</span><span class="nacara-code__line">        <span class="tok-comment">// Here we can notifu the user that the save failed</span>
+</span><span class="nacara-code__line">        <span class="tok-type">Browser</span><span class="tok-punctuation">.</span>console<span class="tok-punctuation">.</span><span class="tok-property">error</span> error
+</span><span class="nacara-code__line">        model<span class="tok-punctuation">,</span> <span class="tok-type">Cmd</span><span class="tok-punctuation">.</span><span class="tok-property">none</span>
+</span></code></pre><button class="nacara-code__copy" data-nacara-code-copy type="button" aria-label="Copy code"><svg class="nacara-code__copy-idle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15V5a2 2 0 0 1 2-2h10" /></svg><svg class="nacara-code__copy-done" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg></button></div></figure><p>Use <code>Cmd.performFunc</code> to evaluate a simple function and map the success to a message discarding any possible error.</p><figure class="nacara-code" data-nacara-code data-language="fsharp" data-frame="code" data-source='type Model =
+    { IsLoading : bool
+      Value : string }
+
+type Msg =
+    | Load
+    | OnLoadSuccess of bool
+
+let private update (msg : Msg) (model : Model) =
+    match msg with
+    | Load -&gt;
+        // This function can never fail so we can use Cmd.performFunc
+        let load () =
+            let storedValue : string = Browser.localStorage.getItem("my-app.input") :?&gt; string
+            if isNull storedValue then
+                ""
+            else
+                storedValue
+
+        { model with IsLoading = true }, Cmd.performFunc load () OnLoadSuccess
+
+    | OnLoadSuccess value -&gt;
+        { model with IsLoading = false
+                     Value = value }, Cmd.none'><figcaption class="nacara-code__title">cmd_perform_func.fsx</figcaption><div class="nacara-code__body" data-nacara-code-body><pre><code><span class="nacara-code__line"><span class="tok-keyword">type</span> <span class="tok-type">Model</span> <span class="tok-operator">=</span>
+</span><span class="nacara-code__line">    <span class="tok-punctuation">{</span> <span class="tok-property">IsLoading</span> <span class="tok-punctuation">:</span> <span class="tok-type">bool</span>
+</span><span class="nacara-code__line">      <span class="tok-property">Value</span> <span class="tok-punctuation">:</span> <span class="tok-type">string</span> <span class="tok-punctuation">}</span>
+</span><span class="nacara-code__line">
+</span><span class="nacara-code__line"><span class="tok-keyword">type</span> <span class="tok-type">Msg</span> <span class="tok-operator">=</span>
+</span><span class="nacara-code__line">    <span class="tok-keyword">|</span> <span class="tok-constructor">Load</span>
+</span><span class="nacara-code__line">    <span class="tok-keyword">|</span> <span class="tok-constructor">OnLoadSuccess</span> <span class="tok-keyword">of</span> <span class="tok-type">bool</span>
+</span><span class="nacara-code__line">
+</span><span class="nacara-code__line"><span class="tok-keyword">let</span> <span class="tok-keyword">private</span> <span class="tok-function">update</span> <span class="tok-punctuation">(</span><span class="tok-parameter">msg</span> <span class="tok-punctuation">:</span> <span class="tok-type">Msg</span><span class="tok-punctuation">)</span> <span class="tok-punctuation">(</span><span class="tok-parameter">model</span> <span class="tok-punctuation">:</span> <span class="tok-type">Model</span><span class="tok-punctuation">)</span> <span class="tok-operator">=</span>
+</span><span class="nacara-code__line">    <span class="tok-keyword">match</span> msg <span class="tok-keyword">with</span>
+</span><span class="nacara-code__line">    <span class="tok-keyword">|</span> <span class="tok-constructor">Load</span> <span class="tok-keyword">-></span>
+</span><span class="nacara-code__line">        <span class="tok-comment">// This function can never fail so we can use Cmd.performFunc</span>
+</span><span class="nacara-code__line">        <span class="tok-keyword">let</span> <span class="tok-function">load</span> <span class="tok-punctuation">()</span> <span class="tok-operator">=</span>
+</span><span class="nacara-code__line">            <span class="tok-keyword">let</span> <span class="tok-function">storedValue</span> <span class="tok-punctuation">:</span> <span class="tok-type">string</span> <span class="tok-operator">=</span> <span class="tok-type">Browser</span><span class="tok-punctuation">.</span>localStorage<span class="tok-punctuation">.</span><span class="tok-property">getItem</span><span class="tok-punctuation">(</span><span class="tok-string">"my-app.input"</span><span class="tok-punctuation">)</span> <span class="tok-operator">:?></span> <span class="tok-type">string</span>
+</span><span class="nacara-code__line">            <span class="tok-keyword">if</span> <span class="tok-function">isNull</span> storedValue <span class="tok-keyword">then</span>
+</span><span class="nacara-code__line">                <span class="tok-string">""</span>
+</span><span class="nacara-code__line">            <span class="tok-keyword">else</span>
+</span><span class="nacara-code__line">                storedValue
+</span><span class="nacara-code__line">
+</span><span class="nacara-code__line">        <span class="tok-punctuation">{</span> model <span class="tok-keyword">with</span> <span class="tok-property">IsLoading</span> <span class="tok-operator">=</span> <span class="tok-constant">true</span> <span class="tok-punctuation">},</span> <span class="tok-type">Cmd</span><span class="tok-punctuation">.</span><span class="tok-property">performFunc</span> load <span class="tok-constant">()</span> OnLoadSuccess
+</span><span class="nacara-code__line">
+</span><span class="nacara-code__line">    <span class="tok-keyword">|</span> <span class="tok-constructor">OnLoadSuccess</span> <span class="tok-variable">value</span> <span class="tok-keyword">-></span>
+</span><span class="nacara-code__line">        <span class="tok-punctuation">{</span> model <span class="tok-keyword">with</span> <span class="tok-property">IsLoading</span> <span class="tok-operator">=</span> <span class="tok-constant">false</span>
+</span><span class="nacara-code__line">                     <span class="tok-property">Value</span> <span class="tok-operator">=</span> value <span class="tok-punctuation">},</span> <span class="tok-type">Cmd</span><span class="tok-punctuation">.</span><span class="tok-property">none</span>
+</span></code></pre><button class="nacara-code__copy" data-nacara-code-copy type="button" aria-label="Copy code"><svg class="nacara-code__copy-idle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15V5a2 2 0 0 1 2-2h10" /></svg><svg class="nacara-code__copy-done" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg></button></div></figure><p>Use <code>Cmd.attemptFunc</code> to evaluate a simple function and map the error (in case of exception).</p><figure class="nacara-code" data-nacara-code data-language="fsharp" data-frame="code" data-source='type Model =
+    { Value : string }
+
+type Msg =
+    | ChangeValue of string
+    | OnLogError of exn
+
+let private update (msg : Msg) (model : Model) =
+    match msg with
+    | ChangeValue newValue -&gt;
+        let log (msg : string) =
+            // Send a msg to your logger
+            // If there is an error it will throw
+            Log.send msg
+
+        let msg = sprintf "Value changed from %s to %s" model.Value newValue
+
+        { model with Value = newValue }, Cmd.attemptFunc log msg OnLogError
+
+    | OnLogError value -&gt;
+        // There was an error during logging, should we do something ?
+        model, Cmd.none'><figcaption class="nacara-code__title">cmd_attempt_func.fsx</figcaption><div class="nacara-code__body" data-nacara-code-body><pre><code><span class="nacara-code__line"><span class="tok-keyword">type</span> <span class="tok-type">Model</span> <span class="tok-operator">=</span>
+</span><span class="nacara-code__line">    <span class="tok-punctuation">{</span> <span class="tok-property">Value</span> <span class="tok-punctuation">:</span> <span class="tok-type">string</span> <span class="tok-punctuation">}</span>
+</span><span class="nacara-code__line">
+</span><span class="nacara-code__line"><span class="tok-keyword">type</span> <span class="tok-type">Msg</span> <span class="tok-operator">=</span>
+</span><span class="nacara-code__line">    <span class="tok-keyword">|</span> <span class="tok-constructor">ChangeValue</span> <span class="tok-keyword">of</span> <span class="tok-type">string</span>
+</span><span class="nacara-code__line">    <span class="tok-keyword">|</span> <span class="tok-constructor">OnLogError</span> <span class="tok-keyword">of</span> <span class="tok-type">exn</span>
+</span><span class="nacara-code__line">
+</span><span class="nacara-code__line"><span class="tok-keyword">let</span> <span class="tok-keyword">private</span> <span class="tok-function">update</span> <span class="tok-punctuation">(</span><span class="tok-parameter">msg</span> <span class="tok-punctuation">:</span> <span class="tok-type">Msg</span><span class="tok-punctuation">)</span> <span class="tok-punctuation">(</span><span class="tok-parameter">model</span> <span class="tok-punctuation">:</span> <span class="tok-type">Model</span><span class="tok-punctuation">)</span> <span class="tok-operator">=</span>
+</span><span class="nacara-code__line">    <span class="tok-keyword">match</span> msg <span class="tok-keyword">with</span>
+</span><span class="nacara-code__line">    <span class="tok-keyword">|</span> <span class="tok-constructor">ChangeValue</span> <span class="tok-variable">newValue</span> <span class="tok-keyword">-></span>
+</span><span class="nacara-code__line">        <span class="tok-keyword">let</span> <span class="tok-function">log</span> <span class="tok-punctuation">(</span><span class="tok-parameter">msg</span> <span class="tok-punctuation">:</span> <span class="tok-type">string</span><span class="tok-punctuation">)</span> <span class="tok-operator">=</span>
+</span><span class="nacara-code__line">            <span class="tok-comment">// Send a msg to your logger</span>
+</span><span class="nacara-code__line">            <span class="tok-comment">// If there is an error it will throw</span>
+</span><span class="nacara-code__line">            <span class="tok-type">Log</span><span class="tok-punctuation">.</span><span class="tok-property">send</span> msg
+</span><span class="nacara-code__line">
+</span><span class="nacara-code__line">        <span class="tok-keyword">let</span> <span class="tok-function">msg</span> <span class="tok-operator">=</span> <span class="tok-function">sprintf</span> <span class="tok-string">"Value changed from %s to %s"</span> model<span class="tok-punctuation">.</span><span class="tok-property">Value</span> newValue
+</span><span class="nacara-code__line">
+</span><span class="nacara-code__line">        <span class="tok-punctuation">{</span> model <span class="tok-keyword">with</span> <span class="tok-property">Value</span> <span class="tok-operator">=</span> newValue <span class="tok-punctuation">},</span> <span class="tok-type">Cmd</span><span class="tok-punctuation">.</span><span class="tok-property">attemptFunc</span> log msg OnLogError
+</span><span class="nacara-code__line">
+</span><span class="nacara-code__line">    <span class="tok-keyword">|</span> <span class="tok-constructor">OnLogError</span> <span class="tok-variable">value</span> <span class="tok-keyword">-></span>
+</span><span class="nacara-code__line">        <span class="tok-comment">// There was an error during logging, should we do something ?</span>
+</span><span class="nacara-code__line">        model<span class="tok-punctuation">,</span> <span class="tok-type">Cmd</span><span class="tok-punctuation">.</span><span class="tok-property">none</span>
+</span></code></pre><button class="nacara-code__copy" data-nacara-code-copy type="button" aria-label="Copy code"><svg class="nacara-code__copy-idle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15V5a2 2 0 0 1 2-2h10" /></svg><svg class="nacara-code__copy-done" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg></button></div></figure><p>Use <code>Cmd.ofPromise</code> to call a <code>promise</code> block and map the results.</p><figure class="nacara-code" data-nacara-code data-language="fsharp" data-frame="code" data-source="type Model =
+    { Value : int }
+
+type Msg =
+    | Submit
+    | OnPromiseSuccess of int
+    | OnPromiseError of exn
+
+let private update (msg : Msg) (model : Model) =
+    match msg with
+    | Submit -&gt;
+        let myPromise () =
+            promise {
+                do! Promise.sleep 1000
+                return 10
+            }
+
+        model, Cmd.ofPromise myPromise () OnPromiseSuccess OnPromiseError
+
+    | OnPromiseSuccess value -&gt;
+        { model with Value = value }, Cmd.none
+
+    | OnPromiseError error -&gt;
+        Browser.console.error error
+        model, Cmd.none"><figcaption class="nacara-code__title">cmd_of_promise.fsx</figcaption><div class="nacara-code__body" data-nacara-code-body><pre><code><span class="nacara-code__line"><span class="tok-keyword">type</span> <span class="tok-type">Model</span> <span class="tok-operator">=</span>
+</span><span class="nacara-code__line">    <span class="tok-punctuation">{</span> <span class="tok-property">Value</span> <span class="tok-punctuation">:</span> <span class="tok-type">int</span> <span class="tok-punctuation">}</span>
+</span><span class="nacara-code__line">
+</span><span class="nacara-code__line"><span class="tok-keyword">type</span> <span class="tok-type">Msg</span> <span class="tok-operator">=</span>
+</span><span class="nacara-code__line">    <span class="tok-keyword">|</span> <span class="tok-constructor">Submit</span>
+</span><span class="nacara-code__line">    <span class="tok-keyword">|</span> <span class="tok-constructor">OnPromiseSuccess</span> <span class="tok-keyword">of</span> <span class="tok-type">int</span>
+</span><span class="nacara-code__line">    <span class="tok-keyword">|</span> <span class="tok-constructor">OnPromiseError</span> <span class="tok-keyword">of</span> <span class="tok-type">exn</span>
+</span><span class="nacara-code__line">
+</span><span class="nacara-code__line"><span class="tok-keyword">let</span> <span class="tok-keyword">private</span> <span class="tok-function">update</span> <span class="tok-punctuation">(</span><span class="tok-parameter">msg</span> <span class="tok-punctuation">:</span> <span class="tok-type">Msg</span><span class="tok-punctuation">)</span> <span class="tok-punctuation">(</span><span class="tok-parameter">model</span> <span class="tok-punctuation">:</span> <span class="tok-type">Model</span><span class="tok-punctuation">)</span> <span class="tok-operator">=</span>
+</span><span class="nacara-code__line">    <span class="tok-keyword">match</span> msg <span class="tok-keyword">with</span>
+</span><span class="nacara-code__line">    <span class="tok-keyword">|</span> <span class="tok-constructor">Submit</span> <span class="tok-keyword">-></span>
+</span><span class="nacara-code__line">        <span class="tok-keyword">let</span> <span class="tok-function">myPromise</span> <span class="tok-punctuation">()</span> <span class="tok-operator">=</span>
+</span><span class="nacara-code__line">            <span class="tok-keyword">promise</span> <span class="tok-punctuation">{</span>
+</span><span class="nacara-code__line">                <span class="tok-keyword">do!</span> <span class="tok-type">Promise</span><span class="tok-punctuation">.</span><span class="tok-property">sleep</span> <span class="tok-constant">1000</span>
+</span><span class="nacara-code__line">                <span class="tok-keyword">return</span> <span class="tok-constant">10</span>
+</span><span class="nacara-code__line">            <span class="tok-punctuation">}</span>
+</span><span class="nacara-code__line">
+</span><span class="nacara-code__line">        model<span class="tok-punctuation">,</span> <span class="tok-type">Cmd</span><span class="tok-punctuation">.</span><span class="tok-property">ofPromise</span> myPromise <span class="tok-constant">()</span> OnPromiseSuccess OnPromiseError
+</span><span class="nacara-code__line">
+</span><span class="nacara-code__line">    <span class="tok-keyword">|</span> <span class="tok-constructor">OnPromiseSuccess</span> <span class="tok-variable">value</span> <span class="tok-keyword">-></span>
+</span><span class="nacara-code__line">        <span class="tok-punctuation">{</span> model <span class="tok-keyword">with</span> <span class="tok-property">Value</span> <span class="tok-operator">=</span> value <span class="tok-punctuation">},</span> <span class="tok-type">Cmd</span><span class="tok-punctuation">.</span><span class="tok-property">none</span>
+</span><span class="nacara-code__line">
+</span><span class="nacara-code__line">    <span class="tok-keyword">|</span> <span class="tok-constructor">OnPromiseError</span> <span class="tok-variable">error</span> <span class="tok-keyword">-></span>
+</span><span class="nacara-code__line">        <span class="tok-type">Browser</span><span class="tok-punctuation">.</span>console<span class="tok-punctuation">.</span><span class="tok-property">error</span> error
+</span><span class="nacara-code__line">        model<span class="tok-punctuation">,</span> <span class="tok-type">Cmd</span><span class="tok-punctuation">.</span><span class="tok-property">none</span>
+</span></code></pre><button class="nacara-code__copy" data-nacara-code-copy type="button" aria-label="Copy code"><svg class="nacara-code__copy-idle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15V5a2 2 0 0 1 2-2h10" /></svg><svg class="nacara-code__copy-done" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg></button></div></figure><p>Use <code>Cmd.ofSub</code> to call the subscriber. This is useful when you are dealing with an API which uses callbacks or to listen to an event.</p><figure class="nacara-code" data-nacara-code data-language="fsharp" data-frame="code" data-source='type Model =
+    { Position : Browser.Position option
+      ErrorMessage : string }
+
+type Msg =
+    | GetPosition
+    | GetPositionSuccess of Browser.Position
+    | GetPositionError of Browser.PositionError
+
+module Sub =
+    // Subscriber used to reach gealocation API
+    let getPosition onSuccess onError dispatch =
+        Browser.navigator.geolocation.getCurrentPosition(
+          onSuccess &gt;&gt; dispatch,
+          onError &gt;&gt; dispatch
+        )
+
+let update (msg:Msg) (model:Model) =
+    match msg with
+    | GetPosition -&gt;
+        model, Cmd.ofSub (Sub.getPosition GetPositionSuccess GetPositionError)
+
+    | GetPositionSuccess posision -&gt;
+        { model with Position = Some position
+                     ErrorMessage = "" }, Cmd.none
+
+    | GetPositionError error -&gt;
+        { model with Position = None
+                     ErrorMessage = error.message }, Cmd.none'><figcaption class="nacara-code__title">cmd_of_sub.fsx</figcaption><div class="nacara-code__body" data-nacara-code-body><pre><code><span class="nacara-code__line"><span class="tok-keyword">type</span> <span class="tok-type">Model</span> <span class="tok-operator">=</span>
+</span><span class="nacara-code__line">    <span class="tok-punctuation">{</span> <span class="tok-property">Position</span> <span class="tok-punctuation">:</span> <span class="tok-type">Browser</span><span class="tok-punctuation">.</span><span class="tok-type">Position</span> <span class="tok-type">option</span>
+</span><span class="nacara-code__line">      <span class="tok-property">ErrorMessage</span> <span class="tok-punctuation">:</span> <span class="tok-type">string</span> <span class="tok-punctuation">}</span>
+</span><span class="nacara-code__line">
+</span><span class="nacara-code__line"><span class="tok-keyword">type</span> <span class="tok-type">Msg</span> <span class="tok-operator">=</span>
+</span><span class="nacara-code__line">    <span class="tok-keyword">|</span> <span class="tok-constructor">GetPosition</span>
+</span><span class="nacara-code__line">    <span class="tok-keyword">|</span> <span class="tok-constructor">GetPositionSuccess</span> <span class="tok-keyword">of</span> <span class="tok-type">Browser</span><span class="tok-punctuation">.</span><span class="tok-type">Position</span>
+</span><span class="nacara-code__line">    <span class="tok-keyword">|</span> <span class="tok-constructor">GetPositionError</span> <span class="tok-keyword">of</span> <span class="tok-type">Browser</span><span class="tok-punctuation">.</span><span class="tok-type">PositionError</span>
+</span><span class="nacara-code__line">
+</span><span class="nacara-code__line"><span class="tok-keyword">module</span> <span class="tok-namespace">Sub</span> <span class="tok-operator">=</span>
+</span><span class="nacara-code__line">    <span class="tok-comment">// Subscriber used to reach gealocation API</span>
+</span><span class="nacara-code__line">    <span class="tok-keyword">let</span> <span class="tok-function">getPosition</span> <span class="tok-parameter">onSuccess</span> <span class="tok-parameter">onError</span> <span class="tok-parameter">dispatch</span> <span class="tok-operator">=</span>
+</span><span class="nacara-code__line">        <span class="tok-type">Browser</span><span class="tok-punctuation">.</span>navigator<span class="tok-punctuation">.</span>geolocation<span class="tok-punctuation">.</span><span class="tok-property">getCurrentPosition</span><span class="tok-punctuation">(</span>
+</span><span class="nacara-code__line">          onSuccess <span class="tok-operator">>></span> dispatch<span class="tok-punctuation">,</span>
+</span><span class="nacara-code__line">          onError <span class="tok-operator">>></span> dispatch
+</span><span class="nacara-code__line">        <span class="tok-punctuation">)</span>
+</span><span class="nacara-code__line">
+</span><span class="nacara-code__line"><span class="tok-keyword">let</span> <span class="tok-function">update</span> <span class="tok-punctuation">(</span><span class="tok-parameter">msg</span><span class="tok-punctuation">:</span><span class="tok-type">Msg</span><span class="tok-punctuation">)</span> <span class="tok-punctuation">(</span><span class="tok-parameter">model</span><span class="tok-punctuation">:</span><span class="tok-type">Model</span><span class="tok-punctuation">)</span> <span class="tok-operator">=</span>
+</span><span class="nacara-code__line">    <span class="tok-keyword">match</span> msg <span class="tok-keyword">with</span>
+</span><span class="nacara-code__line">    <span class="tok-keyword">|</span> <span class="tok-constructor">GetPosition</span> <span class="tok-keyword">-></span>
+</span><span class="nacara-code__line">        model<span class="tok-punctuation">,</span> <span class="tok-type">Cmd</span><span class="tok-punctuation">.</span><span class="tok-property">ofSub</span> <span class="tok-punctuation">(</span><span class="tok-type">Sub</span><span class="tok-punctuation">.</span><span class="tok-property">getPosition</span> GetPositionSuccess GetPositionError<span class="tok-punctuation">)</span>
+</span><span class="nacara-code__line">
+</span><span class="nacara-code__line">    <span class="tok-keyword">|</span> <span class="tok-constructor">GetPositionSuccess</span> <span class="tok-variable">posision</span> <span class="tok-keyword">-></span>
+</span><span class="nacara-code__line">        <span class="tok-punctuation">{</span> model <span class="tok-keyword">with</span> <span class="tok-property">Position</span> <span class="tok-operator">=</span> <span class="tok-constructor">Some</span> position
+</span><span class="nacara-code__line">                     <span class="tok-property">ErrorMessage</span> <span class="tok-operator">=</span> <span class="tok-string">""</span> <span class="tok-punctuation">},</span> <span class="tok-type">Cmd</span><span class="tok-punctuation">.</span><span class="tok-property">none</span>
+</span><span class="nacara-code__line">
+</span><span class="nacara-code__line">    <span class="tok-keyword">|</span> <span class="tok-constructor">GetPositionError</span> <span class="tok-variable">error</span> <span class="tok-keyword">-></span>
+</span><span class="nacara-code__line">        <span class="tok-punctuation">{</span> model <span class="tok-keyword">with</span> <span class="tok-property">Position</span> <span class="tok-operator">=</span> None
+</span><span class="nacara-code__line">                     <span class="tok-property">ErrorMessage</span> <span class="tok-operator">=</span> error<span class="tok-punctuation">.</span><span class="tok-property">message</span> <span class="tok-punctuation">},</span> <span class="tok-type">Cmd</span><span class="tok-punctuation">.</span><span class="tok-property">none</span>
+</span></code></pre><button class="nacara-code__copy" data-nacara-code-copy type="button" aria-label="Copy code"><svg class="nacara-code__copy-idle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15V5a2 2 0 0 1 2-2h10" /></svg><svg class="nacara-code__copy-done" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg></button></div></figure><p>Use <code>Cmd.batch</code> to aggregate multiple commands. You can aggregate any of the previous commands together.</p><figure class="nacara-code" data-nacara-code data-language="fsharp" data-frame="code" data-source='type Model =
+    { Data1 : int
+      Data2 : int }
+
+type Msg =
+    | FetchDatas
+    | OnFetchData1 of int
+    | OnFetchData2 of int
+    | OnPromiseError of exn
+    | OnLogError of exn
+
+let private update (msg : Msg) (model : Model) =
+    match msg with
+    | FetchDatas -&gt;
+        model, Cmd.batch [ Cmd.ofPromise fetchData1 () OnFetchData1 OnPromiseError
+                           Cmd.ofPromise fetchData2 () OnFetchData2 OnPromiseError
+                           Cmd.performFunc log "FetchDatas message has been treated" OnLogError ]
+
+    | OnFetchData1 data1 -&gt;
+        { model with Data1 = data1 }, Cmd.performFunc log "FetchData1 data has been received" OnLogError
+
+    | OnFetchData2 data2 -&gt;
+        { model with Data2 = data2 }, Cmd.performFunc log "FetchData2 data has been received" OnLogError
+
+    | OnPromiseError error -&gt;
+        Browser.console.error("An error occured when fetching data", error)
+        model, Cmd.none
+
+    | OnLogError error -&gt;
+        Browser.console.error("An error occured when logging", error)
+        model, Cmd.none'><figcaption class="nacara-code__title">cmd_batch.fsx</figcaption><div class="nacara-code__body" data-nacara-code-body><pre><code><span class="nacara-code__line"><span class="tok-keyword">type</span> <span class="tok-type">Model</span> <span class="tok-operator">=</span>
+</span><span class="nacara-code__line">    <span class="tok-punctuation">{</span> <span class="tok-property">Data1</span> <span class="tok-punctuation">:</span> <span class="tok-type">int</span>
+</span><span class="nacara-code__line">      <span class="tok-property">Data2</span> <span class="tok-punctuation">:</span> <span class="tok-type">int</span> <span class="tok-punctuation">}</span>
+</span><span class="nacara-code__line">
+</span><span class="nacara-code__line"><span class="tok-keyword">type</span> <span class="tok-type">Msg</span> <span class="tok-operator">=</span>
+</span><span class="nacara-code__line">    <span class="tok-keyword">|</span> <span class="tok-constructor">FetchDatas</span>
+</span><span class="nacara-code__line">    <span class="tok-keyword">|</span> <span class="tok-constructor">OnFetchData1</span> <span class="tok-keyword">of</span> <span class="tok-type">int</span>
+</span><span class="nacara-code__line">    <span class="tok-keyword">|</span> <span class="tok-constructor">OnFetchData2</span> <span class="tok-keyword">of</span> <span class="tok-type">int</span>
+</span><span class="nacara-code__line">    <span class="tok-keyword">|</span> <span class="tok-constructor">OnPromiseError</span> <span class="tok-keyword">of</span> <span class="tok-type">exn</span>
+</span><span class="nacara-code__line">    <span class="tok-keyword">|</span> <span class="tok-constructor">OnLogError</span> <span class="tok-keyword">of</span> <span class="tok-type">exn</span>
+</span><span class="nacara-code__line">
+</span><span class="nacara-code__line"><span class="tok-keyword">let</span> <span class="tok-keyword">private</span> <span class="tok-function">update</span> <span class="tok-punctuation">(</span><span class="tok-parameter">msg</span> <span class="tok-punctuation">:</span> <span class="tok-type">Msg</span><span class="tok-punctuation">)</span> <span class="tok-punctuation">(</span><span class="tok-parameter">model</span> <span class="tok-punctuation">:</span> <span class="tok-type">Model</span><span class="tok-punctuation">)</span> <span class="tok-operator">=</span>
+</span><span class="nacara-code__line">    <span class="tok-keyword">match</span> msg <span class="tok-keyword">with</span>
+</span><span class="nacara-code__line">    <span class="tok-keyword">|</span> <span class="tok-constructor">FetchDatas</span> <span class="tok-keyword">-></span>
+</span><span class="nacara-code__line">        model<span class="tok-punctuation">,</span> <span class="tok-type">Cmd</span><span class="tok-punctuation">.</span><span class="tok-property">batch</span> <span class="tok-punctuation">[</span> <span class="tok-type">Cmd</span><span class="tok-punctuation">.</span><span class="tok-property">ofPromise</span> fetchData1 <span class="tok-constant">()</span> OnFetchData1 OnPromiseError
+</span><span class="nacara-code__line">                           <span class="tok-type">Cmd</span><span class="tok-punctuation">.</span><span class="tok-property">ofPromise</span> fetchData2 <span class="tok-constant">()</span> OnFetchData2 OnPromiseError
+</span><span class="nacara-code__line">                           <span class="tok-type">Cmd</span><span class="tok-punctuation">.</span><span class="tok-property">performFunc</span> log <span class="tok-string">"FetchDatas message has been treated"</span> OnLogError <span class="tok-punctuation">]</span>
+</span><span class="nacara-code__line">
+</span><span class="nacara-code__line">    <span class="tok-keyword">|</span> <span class="tok-constructor">OnFetchData1</span> <span class="tok-variable">data1</span> <span class="tok-keyword">-></span>
+</span><span class="nacara-code__line">        <span class="tok-punctuation">{</span> model <span class="tok-keyword">with</span> <span class="tok-property">Data1</span> <span class="tok-operator">=</span> data1 <span class="tok-punctuation">},</span> <span class="tok-type">Cmd</span><span class="tok-punctuation">.</span><span class="tok-property">performFunc</span> log <span class="tok-string">"FetchData1 data has been received"</span> OnLogError
+</span><span class="nacara-code__line">
+</span><span class="nacara-code__line">    <span class="tok-keyword">|</span> <span class="tok-constructor">OnFetchData2</span> <span class="tok-variable">data2</span> <span class="tok-keyword">-></span>
+</span><span class="nacara-code__line">        <span class="tok-punctuation">{</span> model <span class="tok-keyword">with</span> <span class="tok-property">Data2</span> <span class="tok-operator">=</span> data2 <span class="tok-punctuation">},</span> <span class="tok-type">Cmd</span><span class="tok-punctuation">.</span><span class="tok-property">performFunc</span> log <span class="tok-string">"FetchData2 data has been received"</span> OnLogError
+</span><span class="nacara-code__line">
+</span><span class="nacara-code__line">    <span class="tok-keyword">|</span> <span class="tok-constructor">OnPromiseError</span> <span class="tok-variable">error</span> <span class="tok-keyword">-></span>
+</span><span class="nacara-code__line">        <span class="tok-type">Browser</span><span class="tok-punctuation">.</span>console<span class="tok-punctuation">.</span><span class="tok-property">error</span><span class="tok-punctuation">(</span><span class="tok-string">"An error occured when fetching data"</span><span class="tok-punctuation">,</span> error<span class="tok-punctuation">)</span>
+</span><span class="nacara-code__line">        model<span class="tok-punctuation">,</span> <span class="tok-type">Cmd</span><span class="tok-punctuation">.</span><span class="tok-property">none</span>
+</span><span class="nacara-code__line">
+</span><span class="nacara-code__line">    <span class="tok-keyword">|</span> <span class="tok-constructor">OnLogError</span> <span class="tok-variable">error</span> <span class="tok-keyword">-></span>
+</span><span class="nacara-code__line">        <span class="tok-type">Browser</span><span class="tok-punctuation">.</span>console<span class="tok-punctuation">.</span><span class="tok-property">error</span><span class="tok-punctuation">(</span><span class="tok-string">"An error occured when logging"</span><span class="tok-punctuation">,</span> error<span class="tok-punctuation">)</span>
+</span><span class="nacara-code__line">        model<span class="tok-punctuation">,</span> <span class="tok-type">Cmd</span><span class="tok-punctuation">.</span><span class="tok-property">none</span>
+</span></code></pre><button class="nacara-code__copy" data-nacara-code-copy type="button" aria-label="Copy code"><svg class="nacara-code__copy-idle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15V5a2 2 0 0 1 2-2h10" /></svg><svg class="nacara-code__copy-done" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg></button></div></figure><p>The functions provided out of the box by Elmish are enough to cover most of the needs of your application. However, when working on a library or with a specific API you may want to create your own commands. We will take a look at it later.</p><h2 id="model-your-model-according-to-your-needs">Model your Model according to your needs<a class="nacara-heading-anchor" href="#model-your-model-according-to-your-needs" aria-label="Link to this section" data-pagefind-ignore></a></h2><p>When working with a Single Page Application, you will have to deal with navigation and need to reflect it in your models.</p><p>In general, when I am working at a page level, I use a Discriminated Union so I can store only the active page state.</p><p>For example, if in your application you have a <strong>login</strong> page <strong>you can’t store</strong> your <strong>authenticated</strong> page state in your application because you can’t fetch the resource to display it.</p><p>In general my main <code>Model</code> looks like this:</p><figure class="nacara-code" data-nacara-code data-language="fsharp" data-frame="code" data-source="[&lt;RequireQualifiedAccess&gt;]
+type AuthPage =
+    // Section for the website related to Messages management
+    // For example
+    // - Display the list of Messages
+    // - Create a message
+    | Messages of Messages.Model
+    // Administration section of the website
+    | Administration of Administration.Model
+
+[&lt;RequireQualifiedAccess&gt;]
+type Page =
+    // The application is loading, display a loader
+    | Loading
+    // Login page
+    | Login of Login.Model
+    // From here, the user need to be authenticated
+    | AuthPage of AuthPage
+    // Global error page like:
+    // - Generic error
+    // - You need to be connected
+    | Errored of Errored.Reason
+    // A page that can be accessed when the user is not logged in
+    // For example, to reset it's password from an URL
+    | ResetAccount of ResetAccount.Model
+
+type Model =
+    { // Store the user session information
+      // If Some xxx, then the user is signed-in
+      // If None, the user isn't connected
+      Session : User option
+      // Store the active page state
+      ActivePage : Page
+      // Store the current route information, this is useful if your
+      // route have parameters than you need to pass to child later
+      CurrentRoute : Router.Route option }"><figcaption class="nacara-code__title">model_your_page_state.fsx</figcaption><div class="nacara-code__body" data-nacara-code-body><pre><code><span class="nacara-code__line"><span class="tok-punctuation">[&lt;</span><span class="tok-attribute">RequireQualifiedAccess</span><span class="tok-punctuation">>]</span>
+</span><span class="nacara-code__line"><span class="tok-keyword">type</span> <span class="tok-type">AuthPage</span> <span class="tok-operator">=</span>
+</span><span class="nacara-code__line">    <span class="tok-comment">// Section for the website related to Messages management</span>
+</span><span class="nacara-code__line">    <span class="tok-comment">// For example</span>
+</span><span class="nacara-code__line">    <span class="tok-comment">// - Display the list of Messages</span>
+</span><span class="nacara-code__line">    <span class="tok-comment">// - Create a message</span>
+</span><span class="nacara-code__line">    <span class="tok-keyword">|</span> <span class="tok-constructor">Messages</span> <span class="tok-keyword">of</span> <span class="tok-type">Messages</span><span class="tok-punctuation">.</span><span class="tok-type">Model</span>
+</span><span class="nacara-code__line">    <span class="tok-comment">// Administration section of the website</span>
+</span><span class="nacara-code__line">    <span class="tok-keyword">|</span> <span class="tok-constructor">Administration</span> <span class="tok-keyword">of</span> <span class="tok-type">Administration</span><span class="tok-punctuation">.</span><span class="tok-type">Model</span>
+</span><span class="nacara-code__line">
+</span><span class="nacara-code__line"><span class="tok-punctuation">[&lt;</span><span class="tok-attribute">RequireQualifiedAccess</span><span class="tok-punctuation">>]</span>
+</span><span class="nacara-code__line"><span class="tok-keyword">type</span> <span class="tok-type">Page</span> <span class="tok-operator">=</span>
+</span><span class="nacara-code__line">    <span class="tok-comment">// The application is loading, display a loader</span>
+</span><span class="nacara-code__line">    <span class="tok-keyword">|</span> <span class="tok-constructor">Loading</span>
+</span><span class="nacara-code__line">    <span class="tok-comment">// Login page</span>
+</span><span class="nacara-code__line">    <span class="tok-keyword">|</span> <span class="tok-constructor">Login</span> <span class="tok-keyword">of</span> <span class="tok-type">Login</span><span class="tok-punctuation">.</span><span class="tok-type">Model</span>
+</span><span class="nacara-code__line">    <span class="tok-comment">// From here, the user need to be authenticated</span>
+</span><span class="nacara-code__line">    <span class="tok-keyword">|</span> <span class="tok-constructor">AuthPage</span> <span class="tok-keyword">of</span> <span class="tok-type">AuthPage</span>
+</span><span class="nacara-code__line">    <span class="tok-comment">// Global error page like:</span>
+</span><span class="nacara-code__line">    <span class="tok-comment">// - Generic error</span>
+</span><span class="nacara-code__line">    <span class="tok-comment">// - You need to be connected</span>
+</span><span class="nacara-code__line">    <span class="tok-keyword">|</span> <span class="tok-constructor">Errored</span> <span class="tok-keyword">of</span> <span class="tok-type">Errored</span><span class="tok-punctuation">.</span><span class="tok-type">Reason</span>
+</span><span class="nacara-code__line">    <span class="tok-comment">// A page that can be accessed when the user is not logged in</span>
+</span><span class="nacara-code__line">    <span class="tok-comment">// For example, to reset it's password from an URL</span>
+</span><span class="nacara-code__line">    <span class="tok-keyword">|</span> <span class="tok-constructor">ResetAccount</span> <span class="tok-keyword">of</span> <span class="tok-type">ResetAccount</span><span class="tok-punctuation">.</span><span class="tok-type">Model</span>
+</span><span class="nacara-code__line">
+</span><span class="nacara-code__line"><span class="tok-keyword">type</span> <span class="tok-type">Model</span> <span class="tok-operator">=</span>
+</span><span class="nacara-code__line">    <span class="tok-punctuation">{</span> <span class="tok-comment">// Store the user session information</span>
+</span><span class="nacara-code__line">      <span class="tok-comment">// If Some xxx, then the user is signed-in</span>
+</span><span class="nacara-code__line">      <span class="tok-comment">// If None, the user isn't connected</span>
+</span><span class="nacara-code__line">      <span class="tok-property">Session</span> <span class="tok-punctuation">:</span> <span class="tok-type">User</span> <span class="tok-type">option</span>
+</span><span class="nacara-code__line">      <span class="tok-comment">// Store the active page state</span>
+</span><span class="nacara-code__line">      <span class="tok-property">ActivePage</span> <span class="tok-punctuation">:</span> <span class="tok-type">Page</span>
+</span><span class="nacara-code__line">      <span class="tok-comment">// Store the current route information, this is useful if your</span>
+</span><span class="nacara-code__line">      <span class="tok-comment">// route have parameters than you need to pass to child later</span>
+</span><span class="nacara-code__line">      <span class="tok-property">CurrentRoute</span> <span class="tok-punctuation">:</span> <span class="tok-type">Router</span><span class="tok-punctuation">.</span><span class="tok-type">Route</span> <span class="tok-type">option</span> <span class="tok-punctuation">}</span>
+</span></code></pre><button class="nacara-code__copy" data-nacara-code-copy type="button" aria-label="Copy code"><svg class="nacara-code__copy-idle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15V5a2 2 0 0 1 2-2h10" /></svg><svg class="nacara-code__copy-done" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg></button></div></figure><p>Using DUs to represent your page state helps you isolate your logic. For me, the biggest benefit compared to storing all page states in a big record is that you are not caching your page when navigating.</p><p>Of course sometimes your application needs to maintain state between navigations. For example, if you have a form in several steps you could model it like this:</p><figure class="nacara-code" data-nacara-code data-language="fsharp" data-frame="code" data-source="type Rank =
+    | One
+    | Two
+
+type Step1 =
+    { Login : string
+      Password : string }
+
+type Step2 =
+    { Age : int
+      Surname : string
+      Firstname : string }
+
+type Model =
+    { CurrentRank : Rank
+      Step1 : Step1
+      Step2 : Step2 }
+
+let private view (model : Model) (dispatch : Msg -&gt; unit) =
+    match model.CurrentRank with
+    | Rank.One -&gt; // render step n°1 form
+    | Rank.Two -&gt; // render step n°2 form"><figcaption class="nacara-code__title">keep_state.fsx</figcaption><div class="nacara-code__body" data-nacara-code-body><pre><code><span class="nacara-code__line"><span class="tok-keyword">type</span> <span class="tok-type">Rank</span> <span class="tok-operator">=</span>
+</span><span class="nacara-code__line">    <span class="tok-keyword">|</span> <span class="tok-constructor">One</span>
+</span><span class="nacara-code__line">    <span class="tok-keyword">|</span> <span class="tok-constructor">Two</span>
+</span><span class="nacara-code__line">
+</span><span class="nacara-code__line"><span class="tok-keyword">type</span> <span class="tok-type">Step1</span> <span class="tok-operator">=</span>
+</span><span class="nacara-code__line">    <span class="tok-punctuation">{</span> <span class="tok-property">Login</span> <span class="tok-punctuation">:</span> <span class="tok-type">string</span>
+</span><span class="nacara-code__line">      <span class="tok-property">Password</span> <span class="tok-punctuation">:</span> <span class="tok-type">string</span> <span class="tok-punctuation">}</span>
+</span><span class="nacara-code__line">
+</span><span class="nacara-code__line"><span class="tok-keyword">type</span> <span class="tok-type">Step2</span> <span class="tok-operator">=</span>
+</span><span class="nacara-code__line">    <span class="tok-punctuation">{</span> <span class="tok-property">Age</span> <span class="tok-punctuation">:</span> <span class="tok-type">int</span>
+</span><span class="nacara-code__line">      <span class="tok-property">Surname</span> <span class="tok-punctuation">:</span> <span class="tok-type">string</span>
+</span><span class="nacara-code__line">      <span class="tok-property">Firstname</span> <span class="tok-punctuation">:</span> <span class="tok-type">string</span> <span class="tok-punctuation">}</span>
+</span><span class="nacara-code__line">
+</span><span class="nacara-code__line"><span class="tok-keyword">type</span> <span class="tok-type">Model</span> <span class="tok-operator">=</span>
+</span><span class="nacara-code__line">    <span class="tok-punctuation">{</span> <span class="tok-property">CurrentRank</span> <span class="tok-punctuation">:</span> <span class="tok-type">Rank</span>
+</span><span class="nacara-code__line">      <span class="tok-property">Step1</span> <span class="tok-punctuation">:</span> <span class="tok-type">Step1</span>
+</span><span class="nacara-code__line">      <span class="tok-property">Step2</span> <span class="tok-punctuation">:</span> <span class="tok-type">Step2</span> <span class="tok-punctuation">}</span>
+</span><span class="nacara-code__line">
+</span><span class="nacara-code__line"><span class="tok-keyword">let</span> <span class="tok-keyword">private</span> view <span class="tok-punctuation">(</span>model <span class="tok-punctuation">:</span> <span class="tok-type">Model</span><span class="tok-punctuation">)</span> <span class="tok-punctuation">(</span>dispatch <span class="tok-punctuation">:</span> <span class="tok-type">Msg</span> <span class="tok-keyword">-></span> <span class="tok-type">unit</span><span class="tok-punctuation">)</span> <span class="tok-operator">=</span>
+</span><span class="nacara-code__line">    <span class="tok-keyword">match</span> model<span class="tok-punctuation">.</span><span class="tok-property">CurrentRank</span> <span class="tok-keyword">with</span>
+</span><span class="nacara-code__line">    <span class="tok-keyword">|</span> <span class="tok-constructor">Rank</span><span class="tok-punctuation">.</span><span class="tok-constructor">One</span> <span class="tok-keyword">-></span> <span class="tok-comment">// render step n°1 form</span>
+</span><span class="nacara-code__line">    <span class="tok-keyword">|</span> <span class="tok-type">Rank</span><span class="tok-punctuation">.</span><span class="tok-property">Two</span> <span class="tok-operator">-></span> <span class="tok-comment">// render step n°2 form</span>
+</span></code></pre><button class="nacara-code__copy" data-nacara-code-copy type="button" aria-label="Copy code"><svg class="nacara-code__copy-idle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15V5a2 2 0 0 1 2-2h10" /></svg><svg class="nacara-code__copy-done" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg></button></div></figure><h2 id="everything-is-a-function">Everything is a function<a class="nacara-heading-anchor" href="#everything-is-a-function" aria-label="Link to this section" data-pagefind-ignore></a></h2><p>One thing we tend to forget when working with Elmish is that <strong>everything is a function</strong>. The main reason for this forgetfulness is that most of the examples only show you this code:</p><figure class="nacara-code" data-nacara-code data-language="fsharp" data-frame="code" data-source='type Model =
+    { Value : int }
+
+type Msg =
+    | SomeAction
+
+let init =
+    { Value = 0 }, Cmd.none
+
+let update (msg : Msg) (model : Model) : Model * Cmd&lt;Msg&gt; =
+    match msg with
+    | SomeAction -&gt;
+        model, Cmd.none
+
+let view (model : Model) (dispatch : Msg -&gt; unit) : React.ReactElement =
+    div [ ]
+        [ str "This is my view" ]'><figcaption class="nacara-code__title">classic_elmish_code.fsx</figcaption><div class="nacara-code__body" data-nacara-code-body><pre><code><span class="nacara-code__line"><span class="tok-keyword">type</span> <span class="tok-type">Model</span> <span class="tok-operator">=</span>
+</span><span class="nacara-code__line">    <span class="tok-punctuation">{</span> <span class="tok-property">Value</span> <span class="tok-punctuation">:</span> <span class="tok-type">int</span> <span class="tok-punctuation">}</span>
+</span><span class="nacara-code__line">
+</span><span class="nacara-code__line"><span class="tok-keyword">type</span> <span class="tok-type">Msg</span> <span class="tok-operator">=</span>
+</span><span class="nacara-code__line">    <span class="tok-keyword">|</span> <span class="tok-constructor">SomeAction</span>
+</span><span class="nacara-code__line">
+</span><span class="nacara-code__line"><span class="tok-keyword">let</span> <span class="tok-function">init</span> <span class="tok-operator">=</span>
+</span><span class="nacara-code__line">    <span class="tok-punctuation">{</span> <span class="tok-property">Value</span> <span class="tok-operator">=</span> <span class="tok-constant">0</span> <span class="tok-punctuation">},</span> <span class="tok-type">Cmd</span><span class="tok-punctuation">.</span><span class="tok-property">none</span>
+</span><span class="nacara-code__line">
+</span><span class="nacara-code__line"><span class="tok-keyword">let</span> <span class="tok-function">update</span> <span class="tok-punctuation">(</span><span class="tok-parameter">msg</span> <span class="tok-punctuation">:</span> <span class="tok-type">Msg</span><span class="tok-punctuation">)</span> <span class="tok-punctuation">(</span><span class="tok-parameter">model</span> <span class="tok-punctuation">:</span> <span class="tok-type">Model</span><span class="tok-punctuation">)</span> <span class="tok-punctuation">:</span> <span class="tok-type">Model</span> <span class="tok-operator">*</span> <span class="tok-type">Cmd</span><span class="tok-operator">&lt;</span><span class="tok-type">Msg</span><span class="tok-operator">></span> <span class="tok-operator">=</span>
+</span><span class="nacara-code__line">    <span class="tok-keyword">match</span> msg <span class="tok-keyword">with</span>
+</span><span class="nacara-code__line">    <span class="tok-keyword">|</span> <span class="tok-constructor">SomeAction</span> <span class="tok-keyword">-></span>
+</span><span class="nacara-code__line">        model<span class="tok-punctuation">,</span> <span class="tok-type">Cmd</span><span class="tok-punctuation">.</span><span class="tok-property">none</span>
+</span><span class="nacara-code__line">
+</span><span class="nacara-code__line"><span class="tok-keyword">let</span> <span class="tok-function">view</span> <span class="tok-punctuation">(</span><span class="tok-parameter">model</span> <span class="tok-punctuation">:</span> <span class="tok-type">Model</span><span class="tok-punctuation">)</span> <span class="tok-punctuation">(</span><span class="tok-parameter">dispatch</span> <span class="tok-punctuation">:</span> <span class="tok-type">Msg</span> <span class="tok-keyword">-></span> <span class="tok-type">unit</span><span class="tok-punctuation">)</span> <span class="tok-punctuation">:</span> <span class="tok-type">React</span><span class="tok-punctuation">.</span><span class="tok-type">ReactElement</span> <span class="tok-operator">=</span>
+</span><span class="nacara-code__line">    <span class="tok-function">div</span> <span class="tok-punctuation">[</span> <span class="tok-punctuation">]</span>
+</span><span class="nacara-code__line">        <span class="tok-punctuation">[</span> <span class="tok-function">str</span> <span class="tok-string">"This is my view"</span> <span class="tok-punctuation">]</span>
+</span></code></pre><button class="nacara-code__copy" data-nacara-code-copy type="button" aria-label="Copy code"><svg class="nacara-code__copy-idle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15V5a2 2 0 0 1 2-2h10" /></svg><svg class="nacara-code__copy-done" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg></button></div></figure><p>So in our mind <code>update</code> <strong>takes two arguments</strong> when in fact we should think <code>update</code> <strong>takes at least two arguments</strong>. The same applies to <code>view</code> and <code>init</code> functions.</p><p>This idea is linked to the fact that a component’s <code>Model</code> should have all the information needed by the component, but this is not always true.</p><h3 id="pass-data-as-an-argument">Pass data as an argument<a class="nacara-heading-anchor" href="#pass-data-as-an-argument" aria-label="Link to this section" data-pagefind-ignore></a></h3><p>For example, if you have a session in your application in order to make HTTP calls, should you store this session in <strong>each component’s <code>Model</code></strong>?</p><p><strong>No</strong>, you should store it in <strong>one place</strong> and then pass your session to the functions that need it.</p><p>The next code illustrates this situation: we request a <code>session</code> argument in our init function because we need to make an authenticated HTTP request using <code>Http.Auth.*</code> (custom module used, includes the session info in a request).</p><figure class="nacara-code" data-nacara-code data-language="fsharp" data-frame="code" data-source='open Elmish
+open Fable.Import
+open Fable.PowerPack
+
+type Session =
+    { Token : string
+      UserId : int }
+
+type Model =
+    | Loading
+    | Loaded of string
+    | Errored
+
+type Msg =
+    | OnFetchDataSuccess of string
+    | OnFetchDataError of exn
+
+let private fetchData (session : Session) : JS.Promise&lt;string&gt; =
+    promise {
+        let! res = Http.Auth.postRecord "/api/get-data" session
+        return! res.text()
+    }
+
+let init (session : Session) =
+    Loading, Cmd.ofPromise (fetchData session) OnFetchDataSuccess OnFetchDataError
+
+let private update (msg : Msg) (model : Model) =
+    match msg with
+    | OnFetchDataSuccess value -&gt;
+        Loaded value, Cmd.none
+
+    | OnFetchDataError error -&gt;
+        Browser.console.error error
+        Errored, Cmd.none'><figcaption class="nacara-code__title">session.fsx</figcaption><div class="nacara-code__body" data-nacara-code-body><pre><code><span class="nacara-code__line"><span class="tok-keyword">open</span> <span class="tok-namespace">Elmish</span>
+</span><span class="nacara-code__line"><span class="tok-keyword">open</span> <span class="tok-namespace">Fable</span><span class="tok-punctuation">.</span><span class="tok-namespace">Import</span>
+</span><span class="nacara-code__line"><span class="tok-keyword">open</span> <span class="tok-namespace">Fable</span><span class="tok-punctuation">.</span><span class="tok-namespace">PowerPack</span>
+</span><span class="nacara-code__line">
+</span><span class="nacara-code__line"><span class="tok-keyword">type</span> <span class="tok-type">Session</span> <span class="tok-operator">=</span>
+</span><span class="nacara-code__line">    <span class="tok-punctuation">{</span> <span class="tok-property">Token</span> <span class="tok-punctuation">:</span> <span class="tok-type">string</span>
+</span><span class="nacara-code__line">      <span class="tok-property">UserId</span> <span class="tok-punctuation">:</span> <span class="tok-type">int</span> <span class="tok-punctuation">}</span>
+</span><span class="nacara-code__line">
+</span><span class="nacara-code__line"><span class="tok-keyword">type</span> <span class="tok-type">Model</span> <span class="tok-operator">=</span>
+</span><span class="nacara-code__line">    <span class="tok-keyword">|</span> <span class="tok-constructor">Loading</span>
+</span><span class="nacara-code__line">    <span class="tok-keyword">|</span> <span class="tok-constructor">Loaded</span> <span class="tok-keyword">of</span> <span class="tok-type">string</span>
+</span><span class="nacara-code__line">    <span class="tok-keyword">|</span> <span class="tok-constructor">Errored</span>
+</span><span class="nacara-code__line">
+</span><span class="nacara-code__line"><span class="tok-keyword">type</span> <span class="tok-type">Msg</span> <span class="tok-operator">=</span>
+</span><span class="nacara-code__line">    <span class="tok-keyword">|</span> <span class="tok-constructor">OnFetchDataSuccess</span> <span class="tok-keyword">of</span> <span class="tok-type">string</span>
+</span><span class="nacara-code__line">    <span class="tok-keyword">|</span> <span class="tok-constructor">OnFetchDataError</span> <span class="tok-keyword">of</span> <span class="tok-type">exn</span>
+</span><span class="nacara-code__line">
+</span><span class="nacara-code__line"><span class="tok-keyword">let</span> <span class="tok-keyword">private</span> <span class="tok-function">fetchData</span> <span class="tok-punctuation">(</span><span class="tok-parameter">session</span> <span class="tok-punctuation">:</span> <span class="tok-type">Session</span><span class="tok-punctuation">)</span> <span class="tok-punctuation">:</span> <span class="tok-type">JS</span><span class="tok-punctuation">.</span><span class="tok-type">Promise</span><span class="tok-operator">&lt;</span><span class="tok-type">string</span><span class="tok-operator">></span> <span class="tok-operator">=</span>
+</span><span class="nacara-code__line">    <span class="tok-keyword">promise</span> <span class="tok-punctuation">{</span>
+</span><span class="nacara-code__line">        <span class="tok-keyword">let!</span> <span class="tok-function">res</span> <span class="tok-operator">=</span> <span class="tok-type">Http</span><span class="tok-punctuation">.</span><span class="tok-type">Auth</span><span class="tok-punctuation">.</span><span class="tok-property">postRecord</span> <span class="tok-string">"/api/get-data"</span> session
+</span><span class="nacara-code__line">        <span class="tok-keyword">return!</span> res<span class="tok-punctuation">.</span><span class="tok-property">text</span><span class="tok-constant">()</span>
+</span><span class="nacara-code__line">    <span class="tok-punctuation">}</span>
+</span><span class="nacara-code__line">
+</span><span class="nacara-code__line"><span class="tok-keyword">let</span> <span class="tok-function">init</span> <span class="tok-punctuation">(</span><span class="tok-parameter">session</span> <span class="tok-punctuation">:</span> <span class="tok-type">Session</span><span class="tok-punctuation">)</span> <span class="tok-operator">=</span>
+</span><span class="nacara-code__line">    Loading<span class="tok-punctuation">,</span> <span class="tok-type">Cmd</span><span class="tok-punctuation">.</span><span class="tok-property">ofPromise</span> <span class="tok-punctuation">(</span><span class="tok-function">fetchData</span> session<span class="tok-punctuation">)</span> OnFetchDataSuccess OnFetchDataError
+</span><span class="nacara-code__line">
+</span><span class="nacara-code__line"><span class="tok-keyword">let</span> <span class="tok-keyword">private</span> <span class="tok-function">update</span> <span class="tok-punctuation">(</span><span class="tok-parameter">msg</span> <span class="tok-punctuation">:</span> <span class="tok-type">Msg</span><span class="tok-punctuation">)</span> <span class="tok-punctuation">(</span><span class="tok-parameter">model</span> <span class="tok-punctuation">:</span> <span class="tok-type">Model</span><span class="tok-punctuation">)</span> <span class="tok-operator">=</span>
+</span><span class="nacara-code__line">    <span class="tok-keyword">match</span> msg <span class="tok-keyword">with</span>
+</span><span class="nacara-code__line">    <span class="tok-keyword">|</span> <span class="tok-constructor">OnFetchDataSuccess</span> <span class="tok-variable">value</span> <span class="tok-keyword">-></span>
+</span><span class="nacara-code__line">        <span class="tok-constructor">Loaded</span> value<span class="tok-punctuation">,</span> <span class="tok-type">Cmd</span><span class="tok-punctuation">.</span><span class="tok-property">none</span>
+</span><span class="nacara-code__line">
+</span><span class="nacara-code__line">    <span class="tok-keyword">|</span> <span class="tok-constructor">OnFetchDataError</span> <span class="tok-variable">error</span> <span class="tok-keyword">-></span>
+</span><span class="nacara-code__line">        <span class="tok-type">Browser</span><span class="tok-punctuation">.</span>console<span class="tok-punctuation">.</span><span class="tok-property">error</span> error
+</span><span class="nacara-code__line">        Errored<span class="tok-punctuation">,</span> <span class="tok-type">Cmd</span><span class="tok-punctuation">.</span><span class="tok-property">none</span>
+</span></code></pre><button class="nacara-code__copy" data-nacara-code-copy type="button" aria-label="Copy code"><svg class="nacara-code__copy-idle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15V5a2 2 0 0 1 2-2h10" /></svg><svg class="nacara-code__copy-done" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg></button></div></figure><h3 id="pass-a-record-as-an-argument">Pass a record as an argument<a class="nacara-heading-anchor" href="#pass-a-record-as-an-argument" aria-label="Link to this section" data-pagefind-ignore></a></h3><p>If your view function takes several arguments you can use a record as an argument. It will force you to name the arguments and by doing so make your code easier to read and maintain over time.</p><figure class="nacara-code" data-nacara-code data-language="fsharp" data-frame="code" data-source="type private SectionProps =
+    { Icon : Fa.IconOption
+      Count : int
+      Label : string
+      IsActive : bool
+      ZoneColor : string }
+
+let private renderSection (props : SectionProps) =
+    // Render the view
+
+let view (model : Model) =
+    renderSection
+        { Icon = Fa.Solid.Cog
+          Count = model.ZoneA.Value + model.ZoneB.Value
+          Label = model.Zone.Name
+          IsActive = model.IsActive
+          ZoneColor = findColor model.Zone.ColorIndex }"><figcaption class="nacara-code__title">use_record_as_arg.fsx</figcaption><div class="nacara-code__body" data-nacara-code-body><pre><code><span class="nacara-code__line"><span class="tok-keyword">type</span> <span class="tok-keyword">private</span> <span class="tok-type">SectionProps</span> <span class="tok-operator">=</span>
+</span><span class="nacara-code__line">    <span class="tok-punctuation">{</span> <span class="tok-property">Icon</span> <span class="tok-punctuation">:</span> <span class="tok-type">Fa</span><span class="tok-punctuation">.</span><span class="tok-type">IconOption</span>
+</span><span class="nacara-code__line">      <span class="tok-property">Count</span> <span class="tok-punctuation">:</span> <span class="tok-type">int</span>
+</span><span class="nacara-code__line">      <span class="tok-property">Label</span> <span class="tok-punctuation">:</span> <span class="tok-type">string</span>
+</span><span class="nacara-code__line">      <span class="tok-property">IsActive</span> <span class="tok-punctuation">:</span> <span class="tok-type">bool</span>
+</span><span class="nacara-code__line">      <span class="tok-property">ZoneColor</span> <span class="tok-punctuation">:</span> <span class="tok-type">string</span> <span class="tok-punctuation">}</span>
+</span><span class="nacara-code__line">
+</span><span class="nacara-code__line"><span class="tok-keyword">let</span> <span class="tok-keyword">private</span> renderSection <span class="tok-punctuation">(</span>props <span class="tok-punctuation">:</span> <span class="tok-type">SectionProps</span><span class="tok-punctuation">)</span> <span class="tok-operator">=</span>
+</span><span class="nacara-code__line">    <span class="tok-comment">// Render the view</span>
+</span><span class="nacara-code__line">
+</span><span class="nacara-code__line"><span class="tok-keyword">let</span> <span class="tok-function">view</span> <span class="tok-punctuation">(</span><span class="tok-parameter">model</span> <span class="tok-punctuation">:</span> <span class="tok-type">Model</span><span class="tok-punctuation">)</span> <span class="tok-operator">=</span>
+</span><span class="nacara-code__line">    <span class="tok-function">renderSection</span>
+</span><span class="nacara-code__line">        <span class="tok-punctuation">{</span> <span class="tok-property">Icon</span> <span class="tok-operator">=</span> <span class="tok-type">Fa</span><span class="tok-punctuation">.</span><span class="tok-type">Solid</span><span class="tok-punctuation">.</span><span class="tok-property">Cog</span>
+</span><span class="nacara-code__line">          <span class="tok-property">Count</span> <span class="tok-operator">=</span> model<span class="tok-punctuation">.</span><span class="tok-property">ZoneA</span><span class="tok-punctuation">.</span><span class="tok-property">Value</span> <span class="tok-operator">+</span> model<span class="tok-punctuation">.</span><span class="tok-property">ZoneB</span><span class="tok-punctuation">.</span><span class="tok-property">Value</span>
+</span><span class="nacara-code__line">          <span class="tok-property">Label</span> <span class="tok-operator">=</span> model<span class="tok-punctuation">.</span><span class="tok-property">Zone</span><span class="tok-punctuation">.</span><span class="tok-property">Name</span>
+</span><span class="nacara-code__line">          <span class="tok-property">IsActive</span> <span class="tok-operator">=</span> model<span class="tok-punctuation">.</span><span class="tok-property">IsActive</span>
+</span><span class="nacara-code__line">          <span class="tok-property">ZoneColor</span> <span class="tok-operator">=</span> <span class="tok-function">findColor</span> model<span class="tok-punctuation">.</span><span class="tok-property">Zone</span><span class="tok-punctuation">.</span><span class="tok-property">ColorIndex</span> <span class="tok-punctuation">}</span>
+</span></code></pre><button class="nacara-code__copy" data-nacara-code-copy type="button" aria-label="Copy code"><svg class="nacara-code__copy-idle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15V5a2 2 0 0 1 2-2h10" /></svg><svg class="nacara-code__copy-done" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg></button></div></figure><p>It will also make it easier to optimize your code for React using <code>memoBuilder</code>.</p><figure class="nacara-code" data-nacara-code data-language="fsharp" data-frame="code" data-source='type private SectionProps =
+    { Icon : Fa.IconOption
+      Count : int
+      Label : string
+      IsActive : bool
+      ZoneColor : string }
+
+let private renderSection =
+    memoBuilder "Section" (fun (props : SectionProps) -&gt;
+        // Render the view
+    )
+
+let view (model : Model) =
+    renderSection
+        { Icon = Fa.Solid.Cog
+          Count = model.ZoneA.Value + model.ZoneB.Value
+          Label = model.Zone.Name
+          IsActive = model.IsActive
+          ZoneColor = findColor model.Zone.ColorIndex }'><figcaption class="nacara-code__title">use_memo_builder.fsx</figcaption><div class="nacara-code__body" data-nacara-code-body><pre><code><span class="nacara-code__line"><span class="tok-keyword">type</span> <span class="tok-keyword">private</span> <span class="tok-type">SectionProps</span> <span class="tok-operator">=</span>
+</span><span class="nacara-code__line">    <span class="tok-punctuation">{</span> <span class="tok-property">Icon</span> <span class="tok-punctuation">:</span> <span class="tok-type">Fa</span><span class="tok-punctuation">.</span><span class="tok-type">IconOption</span>
+</span><span class="nacara-code__line">      <span class="tok-property">Count</span> <span class="tok-punctuation">:</span> <span class="tok-type">int</span>
+</span><span class="nacara-code__line">      <span class="tok-property">Label</span> <span class="tok-punctuation">:</span> <span class="tok-type">string</span>
+</span><span class="nacara-code__line">      <span class="tok-property">IsActive</span> <span class="tok-punctuation">:</span> <span class="tok-type">bool</span>
+</span><span class="nacara-code__line">      <span class="tok-property">ZoneColor</span> <span class="tok-punctuation">:</span> <span class="tok-type">string</span> <span class="tok-punctuation">}</span>
+</span><span class="nacara-code__line">
+</span><span class="nacara-code__line"><span class="tok-keyword">let</span> <span class="tok-keyword">private</span> renderSection <span class="tok-operator">=</span>
+</span><span class="nacara-code__line">    <span class="tok-function">memoBuilder</span> <span class="tok-string">"Section"</span> <span class="tok-punctuation">(</span><span class="tok-keyword">fun</span> <span class="tok-punctuation">(</span>props <span class="tok-punctuation">:</span> <span class="tok-type">SectionProps</span><span class="tok-punctuation">)</span> <span class="tok-keyword">-></span>
+</span><span class="nacara-code__line">        <span class="tok-comment">// Render the view</span>
+</span><span class="nacara-code__line">    <span class="tok-punctuation">)</span>
+</span><span class="nacara-code__line">
+</span><span class="nacara-code__line"><span class="tok-keyword">let</span> <span class="tok-function">view</span> <span class="tok-punctuation">(</span><span class="tok-parameter">model</span> <span class="tok-punctuation">:</span> <span class="tok-type">Model</span><span class="tok-punctuation">)</span> <span class="tok-operator">=</span>
+</span><span class="nacara-code__line">    <span class="tok-function">renderSection</span>
+</span><span class="nacara-code__line">        <span class="tok-punctuation">{</span> <span class="tok-property">Icon</span> <span class="tok-operator">=</span> <span class="tok-type">Fa</span><span class="tok-punctuation">.</span><span class="tok-type">Solid</span><span class="tok-punctuation">.</span><span class="tok-property">Cog</span>
+</span><span class="nacara-code__line">          <span class="tok-property">Count</span> <span class="tok-operator">=</span> model<span class="tok-punctuation">.</span><span class="tok-property">ZoneA</span><span class="tok-punctuation">.</span><span class="tok-property">Value</span> <span class="tok-operator">+</span> model<span class="tok-punctuation">.</span><span class="tok-property">ZoneB</span><span class="tok-punctuation">.</span><span class="tok-property">Value</span>
+</span><span class="nacara-code__line">          <span class="tok-property">Label</span> <span class="tok-operator">=</span> model<span class="tok-punctuation">.</span><span class="tok-property">Zone</span><span class="tok-punctuation">.</span><span class="tok-property">Name</span>
+</span><span class="nacara-code__line">          <span class="tok-property">IsActive</span> <span class="tok-operator">=</span> model<span class="tok-punctuation">.</span><span class="tok-property">IsActive</span>
+</span><span class="nacara-code__line">          <span class="tok-property">ZoneColor</span> <span class="tok-operator">=</span> <span class="tok-function">findColor</span> model<span class="tok-punctuation">.</span><span class="tok-property">Zone</span><span class="tok-punctuation">.</span><span class="tok-property">ColorIndex</span> <span class="tok-punctuation">}</span>
+</span></code></pre><button class="nacara-code__copy" data-nacara-code-copy type="button" aria-label="Copy code"><svg class="nacara-code__copy-idle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15V5a2 2 0 0 1 2-2h10" /></svg><svg class="nacara-code__copy-done" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg></button></div></figure><h3 id="use-helper-functions-to-work-with-your-domain">Use helper functions to work with your Domain<a class="nacara-heading-anchor" href="#use-helper-functions-to-work-with-your-domain" aria-label="Link to this section" data-pagefind-ignore></a></h3><p>For example, when an Elmish component needs to fetch data from the server often, I like to show a loading animation. Here is how I handle it:</p><figure class="nacara-code" data-nacara-code data-language="fsharp" data-frame="code" data-source="type LoadedModel =
+    { Data : Data }
+
+type Model =
+    | Loading
+    | Errored
+    | Loaded of LoadedModel
+
+let private applyIfLoaded model (func : LoadedModel -&gt; LoadedModel * Cmd&lt;Msg&gt;) =
+    match model with
+    | Loaded loadedModel -&gt;
+        let res = func loadedModel
+        Loaded (fst res), snd res
+    | Errored _
+    | Loading -&gt; model, Cmd.none
+
+let update (msg : Msg) (model : Model) : Model * Cmd&lt;Msg&gt; =
+   match msg with
+    | SomeMessage -&gt;
+        applyIfLoaded
+            model
+            (fun loadedModel -&gt;
+               // Apply your logic here
+            )"><figcaption class="nacara-code__title">use_helpers.fsx</figcaption><div class="nacara-code__body" data-nacara-code-body><pre><code><span class="nacara-code__line"><span class="tok-keyword">type</span> <span class="tok-type">LoadedModel</span> <span class="tok-operator">=</span>
+</span><span class="nacara-code__line">    <span class="tok-punctuation">{</span> <span class="tok-property">Data</span> <span class="tok-punctuation">:</span> <span class="tok-type">Data</span> <span class="tok-punctuation">}</span>
+</span><span class="nacara-code__line">
+</span><span class="nacara-code__line"><span class="tok-keyword">type</span> <span class="tok-type">Model</span> <span class="tok-operator">=</span>
+</span><span class="nacara-code__line">    <span class="tok-keyword">|</span> <span class="tok-constructor">Loading</span>
+</span><span class="nacara-code__line">    <span class="tok-keyword">|</span> <span class="tok-constructor">Errored</span>
+</span><span class="nacara-code__line">    <span class="tok-keyword">|</span> <span class="tok-constructor">Loaded</span> <span class="tok-keyword">of</span> <span class="tok-type">LoadedModel</span>
+</span><span class="nacara-code__line">
+</span><span class="nacara-code__line"><span class="tok-keyword">let</span> <span class="tok-keyword">private</span> <span class="tok-function">applyIfLoaded</span> <span class="tok-parameter">model</span> <span class="tok-punctuation">(</span><span class="tok-parameter">func</span> <span class="tok-punctuation">:</span> <span class="tok-type">LoadedModel</span> <span class="tok-keyword">-></span> <span class="tok-type">LoadedModel</span> <span class="tok-operator">*</span> <span class="tok-type">Cmd</span><span class="tok-operator">&lt;</span><span class="tok-type">Msg</span><span class="tok-operator">></span><span class="tok-punctuation">)</span> <span class="tok-operator">=</span>
+</span><span class="nacara-code__line">    <span class="tok-keyword">match</span> model <span class="tok-keyword">with</span>
+</span><span class="nacara-code__line">    <span class="tok-keyword">|</span> <span class="tok-constructor">Loaded</span> <span class="tok-variable">loadedModel</span> <span class="tok-keyword">-></span>
+</span><span class="nacara-code__line">        <span class="tok-keyword">let</span> <span class="tok-function">res</span> <span class="tok-operator">=</span> <span class="tok-function">func</span> loadedModel
+</span><span class="nacara-code__line">        <span class="tok-constructor">Loaded</span> <span class="tok-punctuation">(</span><span class="tok-function">fst</span> res<span class="tok-punctuation">),</span> <span class="tok-function">snd</span> res
+</span><span class="nacara-code__line">    <span class="tok-keyword">|</span> <span class="tok-constructor">Errored</span> _
+</span><span class="nacara-code__line">    <span class="tok-keyword">|</span> <span class="tok-constructor">Loading</span> <span class="tok-keyword">-></span> model<span class="tok-punctuation">,</span> <span class="tok-type">Cmd</span><span class="tok-punctuation">.</span><span class="tok-property">none</span>
+</span><span class="nacara-code__line">
+</span><span class="nacara-code__line"><span class="tok-keyword">let</span> update <span class="tok-punctuation">(</span>msg <span class="tok-punctuation">:</span> <span class="tok-type">Msg</span><span class="tok-punctuation">)</span> <span class="tok-punctuation">(</span>model <span class="tok-punctuation">:</span> <span class="tok-type">Model</span><span class="tok-punctuation">)</span> <span class="tok-punctuation">:</span> <span class="tok-type">Model</span> <span class="tok-operator">*</span> <span class="tok-type">Cmd</span><span class="tok-operator">&lt;</span><span class="tok-type">Msg</span><span class="tok-operator">></span> <span class="tok-operator">=</span>
+</span><span class="nacara-code__line">   <span class="tok-keyword">match</span> msg <span class="tok-keyword">with</span>
+</span><span class="nacara-code__line">    <span class="tok-keyword">|</span> <span class="tok-constructor">SomeMessage</span> <span class="tok-keyword">-></span>
+</span><span class="nacara-code__line">        <span class="tok-function">applyIfLoaded</span>
+</span><span class="nacara-code__line">            model
+</span><span class="nacara-code__line">            <span class="tok-punctuation">(</span><span class="tok-keyword">fun</span> loadedModel <span class="tok-keyword">-></span>
+</span><span class="nacara-code__line">               <span class="tok-comment">// Apply your logic here</span>
+</span><span class="nacara-code__line">            <span class="tok-punctuation">)</span>
+</span></code></pre><button class="nacara-code__copy" data-nacara-code-copy type="button" aria-label="Copy code"><svg class="nacara-code__copy-idle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15V5a2 2 0 0 1 2-2h10" /></svg><svg class="nacara-code__copy-done" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg></button></div></figure><p>As you can see I use a DU to represent if the component is <code>Loaded</code>, <code>Loading</code> or in an <code>Errored</code> state. And in order to simplify my update function, I use the <code>applyIfLoaded</code> function. This helps me keep the update code simple and easy to read.</p><h3 id="make-public-the-bare-minimum">Make public the bare minimum<a class="nacara-heading-anchor" href="#make-public-the-bare-minimum" aria-label="Link to this section" data-pagefind-ignore></a></h3><p>By default in F# everything is public, so you need to explicitly use the <code>private</code> keyword for your functions and types to restrict their access.</p><figure class="nacara-code" data-nacara-code data-language="fsharp" data-frame="code" data-source="let init =
+    { Value : int }, Cmd.none
+
+let private getUserInfo (userId : int) =
+    // ...
+
+let update (msg : Msg) (model : Model) =
+    // ...
+
+let private renderHeader (model : Model) =
+    // ...
+
+let private renderContent (model : Model) =
+    // ...
+
+let private renderFooter (model : Model) =
+    // ...
+
+let view (model : Model) (dispatch : Msg -&gt; unit) =
+    div [ ]
+        [ renderHeader model
+          renderContent model
+          renderFooter model ]"><figcaption class="nacara-code__title">expose_minimal_api.fsx</figcaption><div class="nacara-code__body" data-nacara-code-body><pre><code><span class="nacara-code__line"><span class="tok-keyword">let</span> init <span class="tok-operator">=</span>
+</span><span class="nacara-code__line">    <span class="tok-punctuation">{</span> Value <span class="tok-punctuation">:</span> int <span class="tok-punctuation">},</span> <span class="tok-type">Cmd</span><span class="tok-punctuation">.</span><span class="tok-property">none</span>
+</span><span class="nacara-code__line">
+</span><span class="nacara-code__line">let <span class="tok-keyword">private</span> getUserInfo <span class="tok-punctuation">(</span>userId <span class="tok-punctuation">:</span> <span class="tok-type">int</span><span class="tok-punctuation">)</span> <span class="tok-operator">=</span>
+</span><span class="nacara-code__line">    <span class="tok-comment">// ...</span>
+</span><span class="nacara-code__line">
+</span><span class="nacara-code__line"><span class="tok-keyword">let</span> update <span class="tok-punctuation">(</span>msg <span class="tok-punctuation">:</span> <span class="tok-type">Msg</span><span class="tok-punctuation">)</span> <span class="tok-punctuation">(</span>model <span class="tok-punctuation">:</span> <span class="tok-type">Model</span><span class="tok-punctuation">)</span> <span class="tok-operator">=</span>
+</span><span class="nacara-code__line">    <span class="tok-comment">// ...</span>
+</span><span class="nacara-code__line">
+</span><span class="nacara-code__line"><span class="tok-keyword">let</span> <span class="tok-keyword">private</span> renderHeader <span class="tok-punctuation">(</span>model <span class="tok-punctuation">:</span> <span class="tok-type">Model</span><span class="tok-punctuation">)</span> <span class="tok-operator">=</span>
+</span><span class="nacara-code__line">    <span class="tok-comment">// ...</span>
+</span><span class="nacara-code__line">
+</span><span class="nacara-code__line"><span class="tok-keyword">let</span> <span class="tok-keyword">private</span> renderContent <span class="tok-punctuation">(</span>model <span class="tok-punctuation">:</span> <span class="tok-type">Model</span><span class="tok-punctuation">)</span> <span class="tok-operator">=</span>
+</span><span class="nacara-code__line">    <span class="tok-comment">// ...</span>
+</span><span class="nacara-code__line">
+</span><span class="nacara-code__line"><span class="tok-keyword">let</span> <span class="tok-keyword">private</span> renderFooter <span class="tok-punctuation">(</span>model <span class="tok-punctuation">:</span> <span class="tok-type">Model</span><span class="tok-punctuation">)</span> <span class="tok-operator">=</span>
+</span><span class="nacara-code__line">    <span class="tok-comment">// ...</span>
+</span><span class="nacara-code__line">
+</span><span class="nacara-code__line"><span class="tok-keyword">let</span> <span class="tok-function">view</span> <span class="tok-punctuation">(</span><span class="tok-parameter">model</span> <span class="tok-punctuation">:</span> <span class="tok-type">Model</span><span class="tok-punctuation">)</span> <span class="tok-punctuation">(</span><span class="tok-parameter">dispatch</span> <span class="tok-punctuation">:</span> <span class="tok-type">Msg</span> <span class="tok-keyword">-></span> <span class="tok-type">unit</span><span class="tok-punctuation">)</span> <span class="tok-operator">=</span>
+</span><span class="nacara-code__line">    <span class="tok-function">div</span> <span class="tok-punctuation">[</span> <span class="tok-punctuation">]</span>
+</span><span class="nacara-code__line">        <span class="tok-punctuation">[</span> <span class="tok-function">renderHeader</span> model
+</span><span class="nacara-code__line">          <span class="tok-function">renderContent</span> model
+</span><span class="nacara-code__line">          <span class="tok-function">renderFooter</span> model <span class="tok-punctuation">]</span>
+</span></code></pre><button class="nacara-code__copy" data-nacara-code-copy type="button" aria-label="Copy code"><svg class="nacara-code__copy-idle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15V5a2 2 0 0 1 2-2h10" /></svg><svg class="nacara-code__copy-done" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg></button></div></figure><p>As you can see, I am only exposing <code>init</code>, <code>update</code> and <code>view</code> functions to the parent. This will allow easier refactoring and easier usability for you or others because you can directly see what API is available.</p><h3 id="make-the-child-communicate-with-the-parent">Make the child communicate with the parent<a class="nacara-heading-anchor" href="#make-the-child-communicate-with-the-parent" aria-label="Link to this section" data-pagefind-ignore></a></h3><p>In general, a child should be independent from its parent and shouldn’t send messages to it. However, this is sometimes needed, for example if you have a <code>Login</code> component, you want to be able to detect a successful login and save the session in your application.</p><p>Most people do it this way:</p><figure class="nacara-code" data-nacara-code data-language="fsharp" data-frame="code" data-source='open Elmish
+open Fable.Import
+
+type Session =
+    { Token : string
+      UserId : int }
+
+module Login =
+
+    type Msg =
+        | Login
+        | LoginCompleted of Session
+        | LoginFailed of exn
+
+    let update (msg : Msg) (model : Model) =
+        match msg with
+        // ...
+        | LoginCompleted _ -&gt;
+            failwith "Should be captured by the parent"
+
+module Parent =
+
+    type Model =
+        { Session : Session option
+          Login : Login.Model  }
+
+    type Msg =
+        | LoginMsg of Login.Msg
+
+    let private update (msg : Msg) (model : Model) =
+        match msg with
+        | LoginMsg loginMsg -&gt;
+            match loginMsg with
+            | Login.Msg.LoginCompleted session -&gt;
+                { model with Session = Some session }, Cmd.none
+
+            | loginMsg -&gt;
+                let (loginModel, loginCmd) = Login.update loginMsg model.Login
+                { model with Login = loginModel }, Cmd.map LoginMsg loginCmd'><figcaption class="nacara-code__title">bad_login.fsx</figcaption><div class="nacara-code__body" data-nacara-code-body><pre><code><span class="nacara-code__line"><span class="tok-keyword">open</span> <span class="tok-namespace">Elmish</span>
+</span><span class="nacara-code__line"><span class="tok-keyword">open</span> <span class="tok-namespace">Fable</span><span class="tok-punctuation">.</span><span class="tok-namespace">Import</span>
+</span><span class="nacara-code__line">
+</span><span class="nacara-code__line"><span class="tok-keyword">type</span> <span class="tok-type">Session</span> <span class="tok-operator">=</span>
+</span><span class="nacara-code__line">    <span class="tok-punctuation">{</span> <span class="tok-property">Token</span> <span class="tok-punctuation">:</span> <span class="tok-type">string</span>
+</span><span class="nacara-code__line">      <span class="tok-property">UserId</span> <span class="tok-punctuation">:</span> <span class="tok-type">int</span> <span class="tok-punctuation">}</span>
+</span><span class="nacara-code__line">
+</span><span class="nacara-code__line"><span class="tok-keyword">module</span> <span class="tok-namespace">Login</span> <span class="tok-operator">=</span>
+</span><span class="nacara-code__line">
+</span><span class="nacara-code__line">    <span class="tok-keyword">type</span> <span class="tok-type">Msg</span> <span class="tok-operator">=</span>
+</span><span class="nacara-code__line">        <span class="tok-keyword">|</span> <span class="tok-constructor">Login</span>
+</span><span class="nacara-code__line">        <span class="tok-keyword">|</span> <span class="tok-constructor">LoginCompleted</span> <span class="tok-keyword">of</span> <span class="tok-type">Session</span>
+</span><span class="nacara-code__line">        <span class="tok-keyword">|</span> <span class="tok-constructor">LoginFailed</span> <span class="tok-keyword">of</span> <span class="tok-type">exn</span>
+</span><span class="nacara-code__line">
+</span><span class="nacara-code__line">    <span class="tok-keyword">let</span> <span class="tok-function">update</span> <span class="tok-punctuation">(</span><span class="tok-parameter">msg</span> <span class="tok-punctuation">:</span> <span class="tok-type">Msg</span><span class="tok-punctuation">)</span> <span class="tok-punctuation">(</span><span class="tok-parameter">model</span> <span class="tok-punctuation">:</span> <span class="tok-type">Model</span><span class="tok-punctuation">)</span> <span class="tok-operator">=</span>
+</span><span class="nacara-code__line">        <span class="tok-keyword">match</span> msg <span class="tok-keyword">with</span>
+</span><span class="nacara-code__line">        <span class="tok-comment">// ...</span>
+</span><span class="nacara-code__line">        <span class="tok-keyword">|</span> <span class="tok-constructor">LoginCompleted</span> _ <span class="tok-keyword">-></span>
+</span><span class="nacara-code__line">            <span class="tok-function">failwith</span> <span class="tok-string">"Should be captured by the parent"</span>
+</span><span class="nacara-code__line">
+</span><span class="nacara-code__line"><span class="tok-keyword">module</span> <span class="tok-namespace">Parent</span> <span class="tok-operator">=</span>
+</span><span class="nacara-code__line">
+</span><span class="nacara-code__line">    <span class="tok-keyword">type</span> <span class="tok-type">Model</span> <span class="tok-operator">=</span>
+</span><span class="nacara-code__line">        <span class="tok-punctuation">{</span> <span class="tok-property">Session</span> <span class="tok-punctuation">:</span> <span class="tok-type">Session</span> <span class="tok-type">option</span>
+</span><span class="nacara-code__line">          <span class="tok-property">Login</span> <span class="tok-punctuation">:</span> <span class="tok-type">Login</span><span class="tok-punctuation">.</span><span class="tok-type">Model</span>  <span class="tok-punctuation">}</span>
+</span><span class="nacara-code__line">
+</span><span class="nacara-code__line">    <span class="tok-keyword">type</span> <span class="tok-type">Msg</span> <span class="tok-operator">=</span>
+</span><span class="nacara-code__line">        <span class="tok-keyword">|</span> <span class="tok-constructor">LoginMsg</span> <span class="tok-keyword">of</span> <span class="tok-type">Login</span><span class="tok-punctuation">.</span><span class="tok-type">Msg</span>
+</span><span class="nacara-code__line">
+</span><span class="nacara-code__line">    <span class="tok-keyword">let</span> <span class="tok-keyword">private</span> <span class="tok-function">update</span> <span class="tok-punctuation">(</span><span class="tok-parameter">msg</span> <span class="tok-punctuation">:</span> <span class="tok-type">Msg</span><span class="tok-punctuation">)</span> <span class="tok-punctuation">(</span><span class="tok-parameter">model</span> <span class="tok-punctuation">:</span> <span class="tok-type">Model</span><span class="tok-punctuation">)</span> <span class="tok-operator">=</span>
+</span><span class="nacara-code__line">        <span class="tok-keyword">match</span> msg <span class="tok-keyword">with</span>
+</span><span class="nacara-code__line">        <span class="tok-keyword">|</span> <span class="tok-constructor">LoginMsg</span> <span class="tok-variable">loginMsg</span> <span class="tok-keyword">-></span>
+</span><span class="nacara-code__line">            <span class="tok-keyword">match</span> loginMsg <span class="tok-keyword">with</span>
+</span><span class="nacara-code__line">            <span class="tok-keyword">|</span> <span class="tok-constructor">Login</span><span class="tok-punctuation">.</span><span class="tok-constructor">Msg</span><span class="tok-punctuation">.</span><span class="tok-constructor">LoginCompleted</span> <span class="tok-variable">session</span> <span class="tok-keyword">-></span>
+</span><span class="nacara-code__line">                <span class="tok-punctuation">{</span> model <span class="tok-keyword">with</span> <span class="tok-property">Session</span> <span class="tok-operator">=</span> <span class="tok-constructor">Some</span> session <span class="tok-punctuation">},</span> <span class="tok-type">Cmd</span><span class="tok-punctuation">.</span><span class="tok-property">none</span>
+</span><span class="nacara-code__line">
+</span><span class="nacara-code__line">            <span class="tok-keyword">|</span> <span class="tok-variable">loginMsg</span> <span class="tok-keyword">-></span>
+</span><span class="nacara-code__line">                <span class="tok-keyword">let</span> <span class="tok-punctuation">(</span><span class="tok-function">loginModel</span><span class="tok-punctuation">,</span> <span class="tok-function">loginCmd</span><span class="tok-punctuation">)</span> <span class="tok-operator">=</span> <span class="tok-type">Login</span><span class="tok-punctuation">.</span><span class="tok-property">update</span> loginMsg model<span class="tok-punctuation">.</span><span class="tok-property">Login</span>
+</span><span class="nacara-code__line">                <span class="tok-punctuation">{</span> model <span class="tok-keyword">with</span> <span class="tok-property">Login</span> <span class="tok-operator">=</span> loginModel <span class="tok-punctuation">},</span> <span class="tok-type">Cmd</span><span class="tok-punctuation">.</span><span class="tok-property">map</span> LoginMsg loginCmd
+</span></code></pre><button class="nacara-code__copy" data-nacara-code-copy type="button" aria-label="Copy code"><svg class="nacara-code__copy-idle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15V5a2 2 0 0 1 2-2h10" /></svg><svg class="nacara-code__copy-done" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg></button></div></figure><p>They use <code>failwith</code> in the child to make “sure” to remember to capture the <code>LoginCompleted</code> message in the parent as it will throw an exception if we don’t capture it.</p><p>However, there is a major problem: if you add another message to capture in <code>Login.Msg</code>, the compiler will not be able to help us because we are using a greedy pattern <code>| loginMsg -></code>.</p><p>A good solution to this problem is to use what I call <code>ExternalMsg</code>.</p><figure class="nacara-code" data-nacara-code data-language="fsharp" data-frame="code" data-source="open Elmish
+open Fable.Import
+
+type Session =
+    { Token : string
+      UserId : int }
+
+module Login =
+
+    type ExternalMsg =
+        | NoOp
+        | SignedIn of Session
+
+    type Msg =
+        | Login
+        | LoginCompleted of Session
+        | LoginFailed of exn
+
+    let update (msg : Msg) (model : Model) =
+        match msg with
+        // ...
+        | LoginCompleted session -&gt;
+            model, Cmd.none, SignedIn session
+
+module Parent =
+
+    type Model =
+        { Session : Session option
+          Login : Login.Model  }
+
+    type Msg =
+        | LoginMsg of Login.Msg
+
+    let private update (msg : Msg) (model : Model) =
+        match msg with
+        | LoginMsg loginMsg -&gt;
+            let (loginModel, loginCmd, loginExtraMsg) = Login.update loginMsg model.Login
+
+            // Here we can match over loginExtraMsg to do something
+            let newModel =
+                match loginExtraMsg with
+                | Login.ExternalMsg.NoOp -&gt; model
+                | Login.ExternalMsg.SignedIn session -&gt; { model with Session = Some session }
+
+            { newModel with Login = loginModel }, Cmd.map LoginMsg loginCmd"><figcaption class="nacara-code__title">better_login.fsx</figcaption><div class="nacara-code__body" data-nacara-code-body><pre><code><span class="nacara-code__line"><span class="tok-keyword">open</span> <span class="tok-namespace">Elmish</span>
+</span><span class="nacara-code__line"><span class="tok-keyword">open</span> <span class="tok-namespace">Fable</span><span class="tok-punctuation">.</span><span class="tok-namespace">Import</span>
+</span><span class="nacara-code__line">
+</span><span class="nacara-code__line"><span class="tok-keyword">type</span> <span class="tok-type">Session</span> <span class="tok-operator">=</span>
+</span><span class="nacara-code__line">    <span class="tok-punctuation">{</span> <span class="tok-property">Token</span> <span class="tok-punctuation">:</span> <span class="tok-type">string</span>
+</span><span class="nacara-code__line">      <span class="tok-property">UserId</span> <span class="tok-punctuation">:</span> <span class="tok-type">int</span> <span class="tok-punctuation">}</span>
+</span><span class="nacara-code__line">
+</span><span class="nacara-code__line"><span class="tok-keyword">module</span> <span class="tok-namespace">Login</span> <span class="tok-operator">=</span>
+</span><span class="nacara-code__line">
+</span><span class="nacara-code__line">    <span class="tok-keyword">type</span> <span class="tok-type">ExternalMsg</span> <span class="tok-operator">=</span>
+</span><span class="nacara-code__line">        <span class="tok-keyword">|</span> <span class="tok-constructor">NoOp</span>
+</span><span class="nacara-code__line">        <span class="tok-keyword">|</span> <span class="tok-constructor">SignedIn</span> <span class="tok-keyword">of</span> <span class="tok-type">Session</span>
+</span><span class="nacara-code__line">
+</span><span class="nacara-code__line">    <span class="tok-keyword">type</span> <span class="tok-type">Msg</span> <span class="tok-operator">=</span>
+</span><span class="nacara-code__line">        <span class="tok-keyword">|</span> <span class="tok-constructor">Login</span>
+</span><span class="nacara-code__line">        <span class="tok-keyword">|</span> <span class="tok-constructor">LoginCompleted</span> <span class="tok-keyword">of</span> <span class="tok-type">Session</span>
+</span><span class="nacara-code__line">        <span class="tok-keyword">|</span> <span class="tok-constructor">LoginFailed</span> <span class="tok-keyword">of</span> <span class="tok-type">exn</span>
+</span><span class="nacara-code__line">
+</span><span class="nacara-code__line">    <span class="tok-keyword">let</span> <span class="tok-function">update</span> <span class="tok-punctuation">(</span><span class="tok-parameter">msg</span> <span class="tok-punctuation">:</span> <span class="tok-type">Msg</span><span class="tok-punctuation">)</span> <span class="tok-punctuation">(</span><span class="tok-parameter">model</span> <span class="tok-punctuation">:</span> <span class="tok-type">Model</span><span class="tok-punctuation">)</span> <span class="tok-operator">=</span>
+</span><span class="nacara-code__line">        <span class="tok-keyword">match</span> msg <span class="tok-keyword">with</span>
+</span><span class="nacara-code__line">        <span class="tok-comment">// ...</span>
+</span><span class="nacara-code__line">        <span class="tok-keyword">|</span> <span class="tok-constructor">LoginCompleted</span> <span class="tok-variable">session</span> <span class="tok-keyword">-></span>
+</span><span class="nacara-code__line">            model<span class="tok-punctuation">,</span> <span class="tok-type">Cmd</span><span class="tok-punctuation">.</span><span class="tok-property">none</span><span class="tok-punctuation">,</span> <span class="tok-constructor">SignedIn</span> session
+</span><span class="nacara-code__line">
+</span><span class="nacara-code__line"><span class="tok-keyword">module</span> <span class="tok-namespace">Parent</span> <span class="tok-operator">=</span>
+</span><span class="nacara-code__line">
+</span><span class="nacara-code__line">    <span class="tok-keyword">type</span> <span class="tok-type">Model</span> <span class="tok-operator">=</span>
+</span><span class="nacara-code__line">        <span class="tok-punctuation">{</span> <span class="tok-property">Session</span> <span class="tok-punctuation">:</span> <span class="tok-type">Session</span> <span class="tok-type">option</span>
+</span><span class="nacara-code__line">          <span class="tok-property">Login</span> <span class="tok-punctuation">:</span> <span class="tok-type">Login</span><span class="tok-punctuation">.</span><span class="tok-type">Model</span>  <span class="tok-punctuation">}</span>
+</span><span class="nacara-code__line">
+</span><span class="nacara-code__line">    <span class="tok-keyword">type</span> <span class="tok-type">Msg</span> <span class="tok-operator">=</span>
+</span><span class="nacara-code__line">        <span class="tok-keyword">|</span> <span class="tok-constructor">LoginMsg</span> <span class="tok-keyword">of</span> <span class="tok-type">Login</span><span class="tok-punctuation">.</span><span class="tok-type">Msg</span>
+</span><span class="nacara-code__line">
+</span><span class="nacara-code__line">    <span class="tok-keyword">let</span> <span class="tok-keyword">private</span> <span class="tok-function">update</span> <span class="tok-punctuation">(</span><span class="tok-parameter">msg</span> <span class="tok-punctuation">:</span> <span class="tok-type">Msg</span><span class="tok-punctuation">)</span> <span class="tok-punctuation">(</span><span class="tok-parameter">model</span> <span class="tok-punctuation">:</span> <span class="tok-type">Model</span><span class="tok-punctuation">)</span> <span class="tok-operator">=</span>
+</span><span class="nacara-code__line">        <span class="tok-keyword">match</span> msg <span class="tok-keyword">with</span>
+</span><span class="nacara-code__line">        <span class="tok-keyword">|</span> <span class="tok-constructor">LoginMsg</span> <span class="tok-variable">loginMsg</span> <span class="tok-keyword">-></span>
+</span><span class="nacara-code__line">            <span class="tok-keyword">let</span> <span class="tok-punctuation">(</span><span class="tok-function">loginModel</span><span class="tok-punctuation">,</span> <span class="tok-function">loginCmd</span><span class="tok-punctuation">,</span> <span class="tok-function">loginExtraMsg</span><span class="tok-punctuation">)</span> <span class="tok-operator">=</span> <span class="tok-type">Login</span><span class="tok-punctuation">.</span><span class="tok-property">update</span> loginMsg model<span class="tok-punctuation">.</span><span class="tok-property">Login</span>
+</span><span class="nacara-code__line">
+</span><span class="nacara-code__line">            <span class="tok-comment">// Here we can match over loginExtraMsg to do something</span>
+</span><span class="nacara-code__line">            <span class="tok-keyword">let</span> <span class="tok-function">newModel</span> <span class="tok-operator">=</span>
+</span><span class="nacara-code__line">                <span class="tok-keyword">match</span> loginExtraMsg <span class="tok-keyword">with</span>
+</span><span class="nacara-code__line">                <span class="tok-keyword">|</span> <span class="tok-constructor">Login</span><span class="tok-punctuation">.</span><span class="tok-constructor">ExternalMsg</span><span class="tok-punctuation">.</span><span class="tok-constructor">NoOp</span> <span class="tok-keyword">-></span> model
+</span><span class="nacara-code__line">                <span class="tok-keyword">|</span> <span class="tok-constructor">Login</span><span class="tok-punctuation">.</span><span class="tok-constructor">ExternalMsg</span><span class="tok-punctuation">.</span><span class="tok-constructor">SignedIn</span> <span class="tok-variable">session</span> <span class="tok-keyword">-></span> <span class="tok-punctuation">{</span> model <span class="tok-keyword">with</span> <span class="tok-property">Session</span> <span class="tok-operator">=</span> <span class="tok-constructor">Some</span> session <span class="tok-punctuation">}</span>
+</span><span class="nacara-code__line">
+</span><span class="nacara-code__line">            <span class="tok-punctuation">{</span> newModel <span class="tok-keyword">with</span> <span class="tok-property">Login</span> <span class="tok-operator">=</span> loginModel <span class="tok-punctuation">},</span> <span class="tok-type">Cmd</span><span class="tok-punctuation">.</span><span class="tok-property">map</span> LoginMsg loginCmd
+</span></code></pre><button class="nacara-code__copy" data-nacara-code-copy type="button" aria-label="Copy code"><svg class="nacara-code__copy-idle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15V5a2 2 0 0 1 2-2h10" /></svg><svg class="nacara-code__copy-done" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg></button></div></figure><p>By making <code>Login.update</code> return <code>Model * Cmd&lt;Msg> * ExternalMsg</code> we help the compiler guide us to the correct way of handling the data. It forces me to handle <code>ExternalMsg</code> in the parent. Also, if I add a new case it will generate a warning telling me where I need to handle the new case.</p><h3 id="schedule-a-parent-message-in-a-child-component">Schedule a parent message in a child component<a class="nacara-heading-anchor" href="#schedule-a-parent-message-in-a-child-component" aria-label="Link to this section" data-pagefind-ignore></a></h3><p>When working on a library or abstraction layer it can be necessary to schedule a message coming from a parent in the child components.</p><p>For example, <a href="https://mangelmaxime.github.io/Thoth/elmish/debouncer.html">Thoth.Elmish.Debouncer</a> (we will call it debouncer from now) uses this feature in order to debounce a message.</p><p>In order to do that the debouncer exposes two functions:</p><ul><li><code>bounce</code>, which works with <code>Cmd&lt;Debouncer.Msg></code></li><li><code>update</code>, which works with <code>Cmd&lt;Parent.Msg></code></li></ul><p>If you want to see how this is implemented, you can take a look at <a href="https://github.com/MangelMaxime/Thoth/blob/master/src/Thoth.Elmish/Debouncer.fs#L23-L57">the code</a>, it’s only about 50 lines.</p><h3 id="use-several-views-for-the-same-component">Use several views for the same component<a class="nacara-heading-anchor" href="#use-several-views-for-the-same-component" aria-label="Link to this section" data-pagefind-ignore></a></h3><p>Sometimes a component has the same features but different displays, but you still want to use it in several places in your application.</p><p>For example, in the next code we render the <code>Switch.switch</code> element in a different size depending on our needs.</p><figure class="nacara-code" data-nacara-code data-language="fsharp" data-frame="code" data-source="let viewNormal (model : Model) (dispatch : Msg -&gt; unit) : React.ReactElement =
+    Switch.switch [ Switch.Checked model.IsActive
+                    Switch.OnChange (fun _ -&gt; ToggleDomainState model.DomainId |&gt; dispatch)
+                    Switch.Disabled model.IsWaitingServerReply ]
+        [ ]
+
+let viewMedium (model : Model) (dispatch : Msg -&gt; unit) : React.ReactElement =
+    Switch.switch [ Switch.Size IsMedium
+                    Switch.Checked model.IsActive
+                    Switch.OnChange (fun _ -&gt; ToggleDomainState model.DomainId |&gt; dispatch)
+                    Switch.Disabled model.IsWaitingServerReply ]
+        [ ]"><figcaption class="nacara-code__title">several_views.fsx</figcaption><div class="nacara-code__body" data-nacara-code-body><pre><code><span class="nacara-code__line"><span class="tok-keyword">let</span> <span class="tok-function">viewNormal</span> <span class="tok-punctuation">(</span><span class="tok-parameter">model</span> <span class="tok-punctuation">:</span> <span class="tok-type">Model</span><span class="tok-punctuation">)</span> <span class="tok-punctuation">(</span><span class="tok-parameter">dispatch</span> <span class="tok-punctuation">:</span> <span class="tok-type">Msg</span> <span class="tok-keyword">-></span> <span class="tok-type">unit</span><span class="tok-punctuation">)</span> <span class="tok-punctuation">:</span> <span class="tok-type">React</span><span class="tok-punctuation">.</span><span class="tok-type">ReactElement</span> <span class="tok-operator">=</span>
+</span><span class="nacara-code__line">    <span class="tok-type">Switch</span><span class="tok-punctuation">.</span><span class="tok-property">switch</span> <span class="tok-punctuation">[</span> <span class="tok-type">Switch</span><span class="tok-punctuation">.</span><span class="tok-property">Checked</span> model<span class="tok-punctuation">.</span><span class="tok-property">IsActive</span>
+</span><span class="nacara-code__line">                    <span class="tok-type">Switch</span><span class="tok-punctuation">.</span><span class="tok-property">OnChange</span> <span class="tok-punctuation">(</span><span class="tok-keyword">fun</span> _ <span class="tok-keyword">-></span> <span class="tok-constructor">ToggleDomainState</span> model<span class="tok-punctuation">.</span><span class="tok-property">DomainId</span> <span class="tok-operator">|></span> dispatch<span class="tok-punctuation">)</span>
+</span><span class="nacara-code__line">                    <span class="tok-type">Switch</span><span class="tok-punctuation">.</span><span class="tok-property">Disabled</span> model<span class="tok-punctuation">.</span><span class="tok-property">IsWaitingServerReply</span> <span class="tok-punctuation">]</span>
+</span><span class="nacara-code__line">        <span class="tok-punctuation">[</span> <span class="tok-punctuation">]</span>
+</span><span class="nacara-code__line">
+</span><span class="nacara-code__line"><span class="tok-keyword">let</span> <span class="tok-function">viewMedium</span> <span class="tok-punctuation">(</span><span class="tok-parameter">model</span> <span class="tok-punctuation">:</span> <span class="tok-type">Model</span><span class="tok-punctuation">)</span> <span class="tok-punctuation">(</span><span class="tok-parameter">dispatch</span> <span class="tok-punctuation">:</span> <span class="tok-type">Msg</span> <span class="tok-keyword">-></span> <span class="tok-type">unit</span><span class="tok-punctuation">)</span> <span class="tok-punctuation">:</span> <span class="tok-type">React</span><span class="tok-punctuation">.</span><span class="tok-type">ReactElement</span> <span class="tok-operator">=</span>
+</span><span class="nacara-code__line">    <span class="tok-type">Switch</span><span class="tok-punctuation">.</span><span class="tok-property">switch</span> <span class="tok-punctuation">[</span> <span class="tok-type">Switch</span><span class="tok-punctuation">.</span><span class="tok-property">Size</span> IsMedium
+</span><span class="nacara-code__line">                    <span class="tok-type">Switch</span><span class="tok-punctuation">.</span><span class="tok-property">Checked</span> model<span class="tok-punctuation">.</span><span class="tok-property">IsActive</span>
+</span><span class="nacara-code__line">                    <span class="tok-type">Switch</span><span class="tok-punctuation">.</span><span class="tok-property">OnChange</span> <span class="tok-punctuation">(</span><span class="tok-keyword">fun</span> _ <span class="tok-keyword">-></span> <span class="tok-constructor">ToggleDomainState</span> model<span class="tok-punctuation">.</span><span class="tok-property">DomainId</span> <span class="tok-operator">|></span> dispatch<span class="tok-punctuation">)</span>
+</span><span class="nacara-code__line">                    <span class="tok-type">Switch</span><span class="tok-punctuation">.</span><span class="tok-property">Disabled</span> model<span class="tok-punctuation">.</span><span class="tok-property">IsWaitingServerReply</span> <span class="tok-punctuation">]</span>
+</span><span class="nacara-code__line">        <span class="tok-punctuation">[</span> <span class="tok-punctuation">]</span>
+</span></code></pre><button class="nacara-code__copy" data-nacara-code-copy type="button" aria-label="Copy code"><svg class="nacara-code__copy-idle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15V5a2 2 0 0 1 2-2h10" /></svg><svg class="nacara-code__copy-done" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg></button></div></figure><h2 id="extend-the-elmish-api">Extend the Elmish API<a class="nacara-heading-anchor" href="#extend-the-elmish-api" aria-label="Link to this section" data-pagefind-ignore></a></h2><h3 id="disclaimer">Disclaimer<a class="nacara-heading-anchor" href="#disclaimer" aria-label="Link to this section" data-pagefind-ignore></a></h3><p>In this section, I will show you advanced Elmish usage. Before using it in your application or library, you need to weigh the pros and cons compared to using the standard feature set.</p><p>For example, if <code>Cmd.ofSub</code> works, you should always favor using <code>Cmd.ofSub</code> over creating a custom command.</p><p>Also, this is not intended to be a guide/tutorial on how to implement it, I just want to mention that this is possible.</p><h3 id="program-composition">Program composition<a class="nacara-heading-anchor" href="#program-composition" aria-label="Link to this section" data-pagefind-ignore></a></h3><p>By using program composition, you can add a new behavior to any Elmish application. For example, you can make it support navigation via URL, render using React, attach a debugger, etc.</p><p>This is exactly what you do when wiring your Elmish application:</p><figure class="nacara-code" data-nacara-code data-language="fsharp" data-frame="code" data-source='open Elmish
+open Elmish.Debug
+open Elmish.Browser.Navigation
+open Elmish.Browser.UrlParser
+open Elmish.React
+
+// Create the initial program
+Program.mkProgram init update view
+// Make your program support navigation via URL / Adress bar
+|&gt; Program.toNavigable (parseHash Router.routeParser) setRoute
+#if DEBUG
+// Add redux debugger support
+|&gt; Program.withDebugger
+#endif
+// Make your program render using React
+|&gt; Program.withReact "elmish-app"
+// Start your program
+|&gt; Program.run'><figcaption class="nacara-code__title">program_composition.fsx</figcaption><div class="nacara-code__body" data-nacara-code-body><pre><code><span class="nacara-code__line"><span class="tok-keyword">open</span> <span class="tok-namespace">Elmish</span>
+</span><span class="nacara-code__line"><span class="tok-keyword">open</span> <span class="tok-namespace">Elmish</span><span class="tok-punctuation">.</span><span class="tok-namespace">Debug</span>
+</span><span class="nacara-code__line"><span class="tok-keyword">open</span> <span class="tok-namespace">Elmish</span><span class="tok-punctuation">.</span><span class="tok-namespace">Browser</span><span class="tok-punctuation">.</span><span class="tok-namespace">Navigation</span>
+</span><span class="nacara-code__line"><span class="tok-keyword">open</span> <span class="tok-namespace">Elmish</span><span class="tok-punctuation">.</span><span class="tok-namespace">Browser</span><span class="tok-punctuation">.</span><span class="tok-namespace">UrlParser</span>
+</span><span class="nacara-code__line"><span class="tok-keyword">open</span> <span class="tok-namespace">Elmish</span><span class="tok-punctuation">.</span><span class="tok-namespace">React</span>
+</span><span class="nacara-code__line">
+</span><span class="nacara-code__line"><span class="tok-comment">// Create the initial program</span>
+</span><span class="nacara-code__line"><span class="tok-type">Program</span><span class="tok-punctuation">.</span><span class="tok-property">mkProgram</span> init update view
+</span><span class="nacara-code__line"><span class="tok-comment">// Make your program support navigation via URL / Adress bar</span>
+</span><span class="nacara-code__line"><span class="tok-operator">|></span> <span class="tok-type">Program</span><span class="tok-punctuation">.</span><span class="tok-property">toNavigable</span> <span class="tok-punctuation">(</span><span class="tok-function">parseHash</span> <span class="tok-type">Router</span><span class="tok-punctuation">.</span><span class="tok-property">routeParser</span><span class="tok-punctuation">)</span> setRoute
+</span><span class="nacara-code__line"><span class="tok-keyword">#if </span>DEBUG
+</span><span class="nacara-code__line"><span class="tok-comment">// Add redux debugger support</span>
+</span><span class="nacara-code__line"><span class="tok-operator">|></span> <span class="tok-type">Program</span><span class="tok-punctuation">.</span><span class="tok-property">withDebugger</span>
+</span><span class="nacara-code__line"><span class="tok-keyword">#endif</span>
+</span><span class="nacara-code__line"><span class="tok-comment">// Make your program render using React</span>
+</span><span class="nacara-code__line"><span class="tok-operator">|></span> <span class="tok-type">Program</span><span class="tok-punctuation">.</span><span class="tok-property">withReact</span> <span class="tok-string">"elmish-app"</span>
+</span><span class="nacara-code__line"><span class="tok-comment">// Start your program</span>
+</span><span class="nacara-code__line"><span class="tok-operator">|></span> <span class="tok-type">Program</span><span class="tok-punctuation">.</span><span class="tok-property">run</span>
+</span></code></pre><button class="nacara-code__copy" data-nacara-code-copy type="button" aria-label="Copy code"><svg class="nacara-code__copy-idle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15V5a2 2 0 0 1 2-2h10" /></svg><svg class="nacara-code__copy-done" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg></button></div></figure><h3 id="custom-commands">Custom commands<a class="nacara-heading-anchor" href="#custom-commands" aria-label="Link to this section" data-pagefind-ignore></a></h3><p>It is also possible to create your own commands.</p><p>For example, Elmish.Browser offers several <code>Navigation</code> commands:</p><figure class="nacara-code" data-nacara-code data-language="fsharp" data-frame="code" data-source='(**
+#### Direct history manipulation
+*)
+[&lt;RequireQualifiedAccess&gt;]
+module Navigation =
+    let [&lt;Literal&gt;] internal NavigatedEvent = "NavigatedEvent"
+
+    /// Modify current location
+    let modifyUrl (newUrl:string):Cmd&lt;_&gt; =
+        [fun _ -&gt; history.replaceState((), "", newUrl)]
+
+    /// Push new location into history and navigate there
+    let newUrl (newUrl:string):Cmd&lt;_&gt; =
+        [fun _ -&gt; history.pushState((), "", newUrl)
+                  let ev = document.createEvent_CustomEvent()
+                  ev.initCustomEvent (NavigatedEvent, true, true, obj())
+                  window.dispatchEvent ev
+                  |&gt; ignore ]
+
+    /// Jump to some point in history (positve=forward, nagative=backward)
+    let jump (n:int):Cmd&lt;_&gt; =
+        [fun _ -&gt; history.go n]'><figcaption class="nacara-code__title">custom_commands.fsx</figcaption><div class="nacara-code__body" data-nacara-code-body><pre><code><span class="nacara-code__line"><span class="tok-comment">(**</span>
+</span><span class="nacara-code__line"><span class="tok-comment">#### Direct history manipulation</span>
+</span><span class="nacara-code__line"><span class="tok-comment">*)</span>
+</span><span class="nacara-code__line"><span class="tok-punctuation">[&lt;</span><span class="tok-attribute">RequireQualifiedAccess</span><span class="tok-punctuation">>]</span>
+</span><span class="nacara-code__line"><span class="tok-keyword">module</span> <span class="tok-namespace">Navigation</span> <span class="tok-operator">=</span>
+</span><span class="nacara-code__line">    <span class="tok-keyword">let</span> <span class="tok-punctuation">[&lt;</span><span class="tok-attribute">Literal</span><span class="tok-punctuation">>]</span> <span class="tok-keyword">internal</span> <span class="tok-function">NavigatedEvent</span> <span class="tok-operator">=</span> <span class="tok-string">"NavigatedEvent"</span>
+</span><span class="nacara-code__line">
+</span><span class="nacara-code__line">    <span class="tok-comment">/// Modify current location</span>
+</span><span class="nacara-code__line">    <span class="tok-keyword">let</span> <span class="tok-function">modifyUrl</span> <span class="tok-punctuation">(</span><span class="tok-parameter">newUrl</span><span class="tok-punctuation">:</span><span class="tok-type">string</span><span class="tok-punctuation">):</span><span class="tok-type">Cmd</span><span class="tok-operator">&lt;</span><span class="tok-type">_</span><span class="tok-operator">></span> <span class="tok-operator">=</span>
+</span><span class="nacara-code__line">        <span class="tok-punctuation">[</span><span class="tok-keyword">fun</span> _ <span class="tok-keyword">-></span> history<span class="tok-punctuation">.</span><span class="tok-property">replaceState</span><span class="tok-punctuation">(</span><span class="tok-constant">()</span><span class="tok-punctuation">,</span> <span class="tok-string">""</span><span class="tok-punctuation">,</span> newUrl<span class="tok-punctuation">)]</span>
+</span><span class="nacara-code__line">
+</span><span class="nacara-code__line">    <span class="tok-comment">/// Push new location into history and navigate there</span>
+</span><span class="nacara-code__line">    <span class="tok-keyword">let</span> <span class="tok-function">newUrl</span> <span class="tok-punctuation">(</span><span class="tok-parameter">newUrl</span><span class="tok-punctuation">:</span><span class="tok-type">string</span><span class="tok-punctuation">):</span><span class="tok-type">Cmd</span><span class="tok-operator">&lt;</span><span class="tok-type">_</span><span class="tok-operator">></span> <span class="tok-operator">=</span>
+</span><span class="nacara-code__line">        <span class="tok-punctuation">[</span><span class="tok-keyword">fun</span> _ <span class="tok-keyword">-></span> history<span class="tok-punctuation">.</span><span class="tok-property">pushState</span><span class="tok-punctuation">(</span><span class="tok-constant">()</span><span class="tok-punctuation">,</span> <span class="tok-string">""</span><span class="tok-punctuation">,</span> newUrl<span class="tok-punctuation">)</span>
+</span><span class="nacara-code__line">                  <span class="tok-keyword">let</span> <span class="tok-function">ev</span> <span class="tok-operator">=</span> document<span class="tok-punctuation">.</span><span class="tok-property">createEvent_CustomEvent</span><span class="tok-constant">()</span>
+</span><span class="nacara-code__line">                  ev<span class="tok-punctuation">.</span><span class="tok-property">initCustomEvent</span> <span class="tok-punctuation">(</span>NavigatedEvent<span class="tok-punctuation">,</span> <span class="tok-constant">true</span><span class="tok-punctuation">,</span> <span class="tok-constant">true</span><span class="tok-punctuation">,</span> <span class="tok-function">obj</span><span class="tok-constant">()</span><span class="tok-punctuation">)</span>
+</span><span class="nacara-code__line">                  window<span class="tok-punctuation">.</span><span class="tok-property">dispatchEvent</span> ev
+</span><span class="nacara-code__line">                  <span class="tok-operator">|></span> ignore <span class="tok-punctuation">]</span>
+</span><span class="nacara-code__line">
+</span><span class="nacara-code__line">    <span class="tok-comment">/// Jump to some point in history (positve=forward, nagative=backward)</span>
+</span><span class="nacara-code__line">    <span class="tok-keyword">let</span> <span class="tok-function">jump</span> <span class="tok-punctuation">(</span><span class="tok-parameter">n</span><span class="tok-punctuation">:</span><span class="tok-type">int</span><span class="tok-punctuation">):</span><span class="tok-type">Cmd</span><span class="tok-operator">&lt;</span><span class="tok-type">_</span><span class="tok-operator">></span> <span class="tok-operator">=</span>
+</span><span class="nacara-code__line">        <span class="tok-punctuation">[</span><span class="tok-keyword">fun</span> _ <span class="tok-keyword">-></span> history<span class="tok-punctuation">.</span><span class="tok-property">go</span> n<span class="tok-punctuation">]</span>
+</span></code></pre><button class="nacara-code__copy" data-nacara-code-copy type="button" aria-label="Copy code"><svg class="nacara-code__copy-idle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15V5a2 2 0 0 1 2-2h10" /></svg><svg class="nacara-code__copy-done" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg></button></div></figure><h2 id="refine-your-user-experience">Refine your user experience<a class="nacara-heading-anchor" href="#refine-your-user-experience" aria-label="Link to this section" data-pagefind-ignore></a></h2><p>You can combine all the techniques I spoke about here to improve the user experience of Elmish.</p><p>For example, <a href="https://mangelmaxime.github.io/Thoth/elmish/toast_demo.html">Thoth.Elmish.Toast</a> is a library adding global notification support for any component in an Elmish application. It uses:</p><ul><li><strong>Program composition</strong> to register the library logic and views</li><li><strong>Custom commands</strong> in order to send a notification to the program directly</li><li><strong>F# features</strong> to provide a <code>Toast</code> builder interface using pipes</li></ul><figure class="nacara-code" data-nacara-code data-language="fsharp" data-frame="code" data-source='open Elmish
+open Elmish.React
+open Thoth.Elmish
+
+// Create the initial program
+Program.mkProgram init update view
+// Make your program support global notification
+|&gt; Toast.Program.withToast Toast.render
+// Make your program render using React
+|&gt; Program.withReact "elmish-app"
+// Start your program
+|&gt; Program.run
+
+// Then you can trigger a notification from any component
+let update (msg : Msg) (model : Model) : Model * Cmd&lt;Msg&gt; =
+    match msg with
+    | DemoInfo -&gt;
+        model, Toast.message "I am toast of type Info"
+                |&gt; Toast.title "Info"
+                |&gt; Toast.info'><figcaption class="nacara-code__title">thoth_elmish_toast.fsx</figcaption><div class="nacara-code__body" data-nacara-code-body><pre><code><span class="nacara-code__line"><span class="tok-keyword">open</span> <span class="tok-namespace">Elmish</span>
+</span><span class="nacara-code__line"><span class="tok-keyword">open</span> <span class="tok-namespace">Elmish</span><span class="tok-punctuation">.</span><span class="tok-namespace">React</span>
+</span><span class="nacara-code__line"><span class="tok-keyword">open</span> <span class="tok-namespace">Thoth</span><span class="tok-punctuation">.</span><span class="tok-namespace">Elmish</span>
+</span><span class="nacara-code__line">
+</span><span class="nacara-code__line"><span class="tok-comment">// Create the initial program</span>
+</span><span class="nacara-code__line"><span class="tok-type">Program</span><span class="tok-punctuation">.</span><span class="tok-property">mkProgram</span> init update view
+</span><span class="nacara-code__line"><span class="tok-comment">// Make your program support global notification</span>
+</span><span class="nacara-code__line"><span class="tok-operator">|></span> <span class="tok-type">Toast</span><span class="tok-punctuation">.</span><span class="tok-type">Program</span><span class="tok-punctuation">.</span><span class="tok-property">withToast</span> <span class="tok-type">Toast</span><span class="tok-punctuation">.</span><span class="tok-property">render</span>
+</span><span class="nacara-code__line"><span class="tok-comment">// Make your program render using React</span>
+</span><span class="nacara-code__line"><span class="tok-operator">|></span> <span class="tok-type">Program</span><span class="tok-punctuation">.</span><span class="tok-property">withReact</span> <span class="tok-string">"elmish-app"</span>
+</span><span class="nacara-code__line"><span class="tok-comment">// Start your program</span>
+</span><span class="nacara-code__line"><span class="tok-operator">|></span> <span class="tok-type">Program</span><span class="tok-punctuation">.</span><span class="tok-property">run</span>
+</span><span class="nacara-code__line">
+</span><span class="nacara-code__line"><span class="tok-comment">// Then you can trigger a notification from any component</span>
+</span><span class="nacara-code__line"><span class="tok-keyword">let</span> <span class="tok-function">update</span> <span class="tok-punctuation">(</span><span class="tok-parameter">msg</span> <span class="tok-punctuation">:</span> <span class="tok-type">Msg</span><span class="tok-punctuation">)</span> <span class="tok-punctuation">(</span><span class="tok-parameter">model</span> <span class="tok-punctuation">:</span> <span class="tok-type">Model</span><span class="tok-punctuation">)</span> <span class="tok-punctuation">:</span> <span class="tok-type">Model</span> <span class="tok-operator">*</span> <span class="tok-type">Cmd</span><span class="tok-operator">&lt;</span><span class="tok-type">Msg</span><span class="tok-operator">></span> <span class="tok-operator">=</span>
+</span><span class="nacara-code__line">    <span class="tok-keyword">match</span> msg <span class="tok-keyword">with</span>
+</span><span class="nacara-code__line">    <span class="tok-keyword">|</span> <span class="tok-constructor">DemoInfo</span> <span class="tok-keyword">-></span>
+</span><span class="nacara-code__line">        model<span class="tok-punctuation">,</span> <span class="tok-type">Toast</span><span class="tok-punctuation">.</span><span class="tok-property">message</span> <span class="tok-string">"I am toast of type Info"</span>
+</span><span class="nacara-code__line">                <span class="tok-operator">|></span> <span class="tok-type">Toast</span><span class="tok-punctuation">.</span><span class="tok-property">title</span> <span class="tok-string">"Info"</span>
+</span><span class="nacara-code__line">                <span class="tok-operator">|></span> <span class="tok-type">Toast</span><span class="tok-punctuation">.</span><span class="tok-property">info</span>
+</span></code></pre><button class="nacara-code__copy" data-nacara-code-copy type="button" aria-label="Copy code"><svg class="nacara-code__copy-idle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15V5a2 2 0 0 1 2-2h10" /></svg><svg class="nacara-code__copy-done" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg></button></div></figure><h2 id="conclusion">Conclusion<a class="nacara-heading-anchor" href="#conclusion" aria-label="Link to this section" data-pagefind-ignore></a></h2><p>Elmish is a really powerful library and makes good use of the standard F# features like function composition, partial application, and guides you to write safe code (handling success and error cases).</p><p>It also offers you powerful customization if the standard features are not enough.</p><p>I hope you found this article useful and that it will help you.</p></div></div><p class="post-author">Maxime Mangel, lead maintainer of Fable. <a href="/about/">About me</a> · <a href="/support/">Work with me</a></p><section class="series"><h2>More posts</h2><ul><li><a href="/blog/2026/introducing-fable-ripple/">Fable.Ripple: reactive UI for Fable without a virtual DOM</a></li></ul></section><div class="post-footer"><a href="/blog/">All posts</a></div></div></div></article><section class="band band--post"><div class="paper paper--right"><h3>Working on something with these libraries?</h3><p>I maintain them, so I've probably seen your problem before. A <a href="/support/#retainers">retainer</a> is one way to get help, or you can simply write to me.</p><a class="button" href="/contact/">Write to me</a></div></section></main><footer class="foot"><span class="foot__name"><svg class="site-mark" width="18" height="18" viewBox="0 0 16 16" aria-hidden="true"><path class="site-mark__deck" d="M1 2H15V12H13V8A2 2 0 0 0 9 8V12H7V8A2 2 0 0 0 3 8V12H1Z" /><path class="site-mark__water" d="M1 13H15V14H1Z" /></svg><span>Maxime Mangel, Bordeaux</span></span><nav aria-label="Elsewhere"><a href="https://github.com/MangelMaxime">GitHub</a><a href="https://bsky.app/profile/mangelmaxime.bsky.social" rel="me">Bluesky</a><a href="https://x.com/MangelMaxime" rel="me">X</a><a href="/feed.xml">RSS</a><a href="/support/#donate">Donate</a></nav><div class="theme-switch" role="group" aria-label="Colour theme"><button class="theme-switch__button" type="button" data-nacara-theme-pick="system" title="Match system" aria-label="Match system" aria-pressed="false"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.6" y="4" width="18.8" height="12.4" rx="1.6"></rect><path d="M8.6 20h6.8M12 16.4V20"></path></svg></button><button class="theme-switch__button" type="button" data-nacara-theme-pick="light" title="Light" aria-label="Light" aria-pressed="false"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.1"></circle><path d="M12 2.7v2M12 19.3v2M2.7 12h2M19.3 12h2M5.5 5.5l1.4 1.4M17.1 17.1l1.4 1.4M18.5 5.5l-1.4 1.4M6.9 17.1l-1.4 1.4"></path></svg></button><button class="theme-switch__button" type="button" data-nacara-theme-pick="dark" title="Dark" aria-label="Dark" aria-pressed="false"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.6A8.6 8.6 0 1 1 9.4 3.5a6.9 6.9 0 0 0 11.1 11.1Z"></path></svg></button></div></footer><script src="/assets/nacara-behaviours.f0491338.js" defer="defer"></script><script src="/assets/live-example/live-example.js" defer="defer"></script><script src="/assets/site.7849800e.js" defer="defer"></script></body></html>

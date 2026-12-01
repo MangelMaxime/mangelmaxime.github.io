@@ -1,0 +1,1 @@
+import{class_type as e}from"fable-library-js/Reflection.js";export class SignalBuilder{constructor(){}}export function SignalBuilder_$reflection(){return e("Fable.Ripple.SignalBuilder",void 0,SignalBuilder)}export function SignalBuilder_$ctor(){return new SignalBuilder}export const SignalBuilderAuto_signal=SignalBuilder_$ctor();
