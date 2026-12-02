@@ -645,7 +645,7 @@ let view () =
                        data-pagefind-ignore&gt;&lt;/a&gt;&lt;/h2&gt;
 &lt;ul&gt;
 &lt;li&gt;Documentation: &lt;a href="https://fable-hub.github.io/Fable.Ripple/"&gt;fable-hub.github.io/Fable.Ripple&lt;/a&gt;&lt;/li&gt;
-&lt;li&gt;Live examples, including the 7GUIs tasks: &lt;a href="https://fable-hub.github.io/Fable.Ripple/demo/"&gt;demo&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;Live examples, including the 7GUIs tasks: &lt;a href="https://fable-hub.github.io/Fable.Ripple/demo/#/seven-guis/counter"&gt;demo&lt;/a&gt;&lt;/li&gt;
 &lt;li&gt;Source and issues: &lt;a href="https://github.com/fable-hub/Fable.Ripple"&gt;fable-hub/Fable.Ripple&lt;/a&gt;&lt;/li&gt;
 &lt;/ul&gt;
 </content>
