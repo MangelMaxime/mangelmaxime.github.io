@@ -5,10 +5,117 @@
   <link href="https://mangelmaxime.fr/" />
   <link href="https://mangelmaxime.fr/feed.xml" rel="self" />
   <id>https://mangelmaxime.fr/</id>
-  <updated>2026-11-23T00:00:00Z</updated>
+  <updated>2026-12-04T00:00:00Z</updated>
   <author>
     <name>Maxime Mangel</name>
   </author>
+  <entry>
+    <title>Fable REPL 5, a full rewrite</title>
+    <link href="https://mangelmaxime.fr/blog/2026/fable-repl-5/" />
+    <id>https://mangelmaxime.fr/blog/2026/fable-repl-5/</id>
+    <published>2026-12-04T00:00:00Z</published>
+    <updated>2026-12-04T00:00:00Z</updated>
+    <category term="fable" />
+    <summary>The Fable REPL is rewritten with Fable.Ripple and CodeMirror. It can load libraries again, shows errors as you type, and has a light theme.</summary>
+    <content type="html" xml:base="https://mangelmaxime.fr/blog/2026/fable-repl-5/">&lt;p&gt;Fable compiles F# to JavaScript and other languages, and the &lt;a href="https://fable.io/repl/"&gt;Fable REPL&lt;/a&gt; lets you try it in your browser, with nothing to install.&lt;/p&gt;
+&lt;p&gt;I had wanted to rework the REPL for a long time. The previous version used an outdated build system, and it could no longer load external libraries, which limited the examples we could show. &lt;a href="https://github.com/microsoft/monaco-editor"&gt;Monaco&lt;/a&gt;, the editor from Visual Studio Code that it used, was also a pain to deal with.&lt;/p&gt;
+&lt;p&gt;This was also a good opportunity to use &lt;a href="https://github.com/fable-hub/Fable.Ripple"&gt;Fable.Ripple&lt;/a&gt;, my reactive UI library for Fable (&lt;a href="/blog/2026/introducing-fable-ripple/"&gt;the introduction post&lt;/a&gt;), on a medium-sized project, and to compare it with my experience building the previous REPL with &lt;a href="https://github.com/elmish/elmish"&gt;Elmish&lt;/a&gt;, together with Alfonso García-Caro, eight years ago.&lt;/p&gt;
+&lt;p&gt;&lt;img src="/images/blog/fable-repl-5/repl.png" width="3540" height="2527" loading="lazy" decoding="async" alt="The Fable REPL with the Fable.Ripple todo example: examples on the left, the F# code in the middle, and the running page on the right" /&gt;&lt;/p&gt;
+&lt;h2 id="a-new-editor-checked-by-the-f-compiler"&gt;A new editor, checked by the F# compiler&lt;a class="nacara-heading-anchor"
+                       href="#a-new-editor-checked-by-the-f-compiler"
+                       aria-label="Link to this section"
+                       data-pagefind-ignore&gt;&lt;/a&gt;&lt;/h2&gt;
+&lt;p&gt;The editor is now &lt;a href="https://codemirror.net"&gt;CodeMirror 6&lt;/a&gt;, a code editor for web pages, in place of Monaco.&lt;/p&gt;
+&lt;p&gt;CodeMirror took more setup than Monaco. It knows nothing about F#, so I wrote a tokenizer to colour the code, and built completion, tooltips and diagnostics from its extensions.&lt;/p&gt;
+&lt;p&gt;Once in place, everything just worked. With Monaco, several editors on one page, or controlling their size, was a nightmare. CodeMirror follows your CSS and doesn't fight it.&lt;/p&gt;
+&lt;p&gt;As you type, the F# compiler checks your code in a web worker, a background script that does not block the page. From its results, the editor gives you:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;completion,&lt;/li&gt;
+&lt;li&gt;tooltips on hover,&lt;/li&gt;
+&lt;li&gt;go to definition,&lt;/li&gt;
+&lt;li&gt;rename, for symbols declared in your file,&lt;/li&gt;
+&lt;li&gt;errors and warnings shown in the code, and listed in a Problems panel you can filter, with their number such as &lt;code&gt;FS0039&lt;/code&gt;.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;The editor colours code in two passes. As you type, the tokenizer colours the code. After each check, the compiler adds semantic highlighting, which is more precise.&lt;/p&gt;
+&lt;p&gt;Errors and warnings appear on the line itself: a dot in the margin, the code underlined, and the message at the end of the line. You can turn this off in Settings.&lt;/p&gt;
+&lt;p&gt;&lt;img src="/images/blog/fable-repl-5/inline-problems.png" width="2078" height="268" loading="lazy" decoding="async" alt="Two syntax errors shown inline, each with a red dot in the margin and its message at the end of the line" /&gt;&lt;/p&gt;
+&lt;h2 id="libraries-are-back"&gt;Libraries are back&lt;a class="nacara-heading-anchor"
+                       href="#libraries-are-back"
+                       aria-label="Link to this section"
+                       data-pagefind-ignore&gt;&lt;/a&gt;&lt;/h2&gt;
+&lt;p&gt;Early versions of the REPL could load libraries. That was lost with Fable 3, along with the Elmish and Fulma examples (&lt;a href="https://github.com/fable-compiler/repl/issues/121"&gt;#121&lt;/a&gt;). Even before, support was incomplete: public &lt;code&gt;inline&lt;/code&gt; functions did not work in the REPL's libraries, so each library needed custom code.&lt;/p&gt;
+&lt;p&gt;Now the REPL loads libraries as they are published on NuGet, the .NET package registry, &lt;code&gt;inline&lt;/code&gt; functions included. Besides the general examples, it comes with two library sets, groups of packages you pick in the Libraries panel:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Ripple:&lt;/strong&gt; Fable.Ripple, with &lt;a href="https://github.com/thoth-org/Thoth.Json"&gt;Thoth.Json&lt;/a&gt; for JSON.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;React:&lt;/strong&gt; React through &lt;a href="https://github.com/fable-hub/Feliz"&gt;Feliz&lt;/a&gt;, with Elmish and Thoth.Json.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;Both also include &lt;a href="https://github.com/fable-compiler/fable-promise"&gt;Fable.Promise&lt;/a&gt; and Glutinum.Web, bindings to the browser APIs. Each set is compiled when the REPL is built, so you cannot add a package from the REPL itself, and the REPL loads one set at a time. Adding a set takes two project files: the README of the &lt;a href="https://github.com/fable-compiler/repl"&gt;repository&lt;/a&gt; shows how.&lt;/p&gt;
+&lt;p&gt;Most libraries work. The exceptions:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Compiler plugins&lt;/strong&gt; cannot run in the browser. With Feliz, declare components with &lt;code&gt;React.memo&lt;/code&gt; instead of &lt;code&gt;[&amp;lt;ReactComponent&amp;gt;]&lt;/code&gt;.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;&lt;a href="https://github.com/davedawkins/Sutil"&gt;Sutil&lt;/a&gt;&lt;/strong&gt; cannot be compiled into a set yet. Its dependencies Feliz.Engine and Feliz.Engine.Event both declare &lt;code&gt;Feliz.Util&lt;/code&gt;, and they collide in one assembly. I opened &lt;a href="https://github.com/davedawkins/Sutil/issues/105"&gt;davedawkins/Sutil#105&lt;/a&gt; with a fix.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id="examples-that-keep-compiling"&gt;Examples that keep compiling&lt;a class="nacara-heading-anchor"
+                       href="#examples-that-keep-compiling"
+                       aria-label="Link to this section"
+                       data-pagefind-ignore&gt;&lt;/a&gt;&lt;/h2&gt;
+&lt;p&gt;The examples are F# files in the repository, and the build type-checks each one against its library set. An update that breaks an example fails the build, so it never reaches the site.&lt;/p&gt;
+&lt;p&gt;Some use no library, such as a brick breaker and a platformer. Others use Elmish, Feliz or Fable.Ripple, such as Conway's Game of Life.&lt;/p&gt;
+&lt;h2 id="settings-themes-and-languages"&gt;Settings, themes and languages&lt;a class="nacara-heading-anchor"
+                       href="#settings-themes-and-languages"
+                       aria-label="Link to this section"
+                       data-pagefind-ignore&gt;&lt;/a&gt;&lt;/h2&gt;
+&lt;p&gt;Settings are now buttons in a side panel. In the previous REPL they were drop-down lists in a pop-up menu, and in Firefox the menu closed before you could pick an option (&lt;a href="https://github.com/fable-compiler/repl/issues/158"&gt;#158&lt;/a&gt;, &lt;a href="https://github.com/fable-compiler/repl/issues/159"&gt;#159&lt;/a&gt;).&lt;/p&gt;
+&lt;p&gt;Fable.Ripple made them easy to write. Each setting is one line, such as &lt;code&gt;Setting.bool &amp;quot;typed-arrays&amp;quot; true&lt;/code&gt;: a signal saved in the browser and restored on your next visit. The compiler options, the editor's font size and indentation read it, and update as soon as you change it.&lt;/p&gt;
+&lt;p&gt;The REPL has a light theme, a dark theme, and a system theme that follows your operating system (&lt;a href="https://github.com/fable-compiler/repl/issues/71"&gt;#71&lt;/a&gt;).&lt;/p&gt;
+&lt;p&gt;The interface is in English, French, Ukrainian, Russian and Kazakh. It follows your browser's language, or the one you chose in the previous REPL.&lt;/p&gt;
+&lt;h2 id="fable.ripple-compared-with-elmish"&gt;Fable.Ripple compared with Elmish&lt;a class="nacara-heading-anchor"
+                       href="#fable.ripple-compared-with-elmish"
+                       aria-label="Link to this section"
+                       data-pagefind-ignore&gt;&lt;/a&gt;&lt;/h2&gt;
+&lt;p&gt;The previous REPL kept its state in one Elmish program: a file of 1,118 lines, with a single message type of 36 cases and one update function for all of them.&lt;/p&gt;
+&lt;p&gt;Elmish is great at making you reason about your system. The price is boilerplate, which is also its strength: everything is explicit.&lt;/p&gt;
+&lt;p&gt;And, as many Elmish users found out, when a child component needs to talk back to its parent, you have to get creative. I wrote about it in &lt;a href="/blog/2018/my-tips-for-working-with-elmish/#make-the-child-communicate-with-the-parent"&gt;my Elmish tips&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;Fable.Ripple makes it easy to write small modules, each responsible for its own state, that other modules can use. The REPL has one for the compiler, one for the draft, one for the settings, and so on. Each holds a few &lt;code&gt;Var&lt;/code&gt;s and the functions that change them. You still control what others can see or do, by choosing what is public and what is private.&lt;/p&gt;
+&lt;p&gt;Side effects are short too. Saving the draft, recompiling when a setting changes, and reloading the preview are each one &lt;code&gt;Signal.autorun&lt;/code&gt;: a function that runs again whenever the values it reads change.&lt;/p&gt;
+&lt;p&gt;The REPL also served to improve Fable.Ripple. The rough edges I hit are fixed in Fable.Ripple 1.0.0-beta.9 (&lt;a href="https://github.com/fable-hub/Fable.Ripple/issues/35"&gt;fable-hub/Fable.Ripple#35&lt;/a&gt;):&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;code&gt;Var.Notify&lt;/code&gt; re-runs what reads a value without changing it, for example to reload the preview with the same code.&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;attr.onMount&lt;/code&gt; runs once the element is in the page, to focus or measure it.&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;attr.aria&lt;/code&gt; accepts signals and booleans.&lt;/li&gt;
+&lt;li&gt;Event handlers no longer subscribe to the values they read.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id="changes-in-fable-standalone"&gt;Changes in fable-standalone&lt;a class="nacara-heading-anchor"
+                       href="#changes-in-fable-standalone"
+                       aria-label="Link to this section"
+                       data-pagefind-ignore&gt;&lt;/a&gt;&lt;/h2&gt;
+&lt;p&gt;The REPL runs &lt;a href="https://www.npmjs.com/package/@fable-org/fable-standalone"&gt;fable-standalone&lt;/a&gt;, the Fable compiler built for the browser. Building the new REPL led to a few changes in it, released in Fable 5.22.0.&lt;/p&gt;
+&lt;h3 id="a-first-check-that-took-three-minutes"&gt;A first check that took three minutes&lt;a class="nacara-heading-anchor"
+                       href="#a-first-check-that-took-three-minutes"
+                       aria-label="Link to this section"
+                       data-pagefind-ignore&gt;&lt;/a&gt;&lt;/h3&gt;
+&lt;p&gt;With the Ripple set loaded, checking a single line took about three minutes the first time.&lt;/p&gt;
+&lt;p&gt;The cause was &lt;code&gt;Encoding.GetString&lt;/code&gt; in Fable's JavaScript library. To read a few bytes, it copied the whole array first. The compiler reads thousands of small strings from multi-megabyte &lt;code&gt;.dll&lt;/code&gt; files, so that added up fast.&lt;/p&gt;
+&lt;p&gt;Now it copies only the bytes it needs, and the first check takes about 1 s instead of 174 s (&lt;a href="https://github.com/fable-compiler/Fable/issues/5069"&gt;Fable#5069&lt;/a&gt;). Any Fable app that calls &lt;code&gt;Encoding.GetString&lt;/code&gt; on a plain JavaScript array gets the fix too.&lt;/p&gt;
+&lt;aside class="nacara-callout" data-kind="note"&gt;&lt;p&gt;Measured on my machine, running the REPL's compiler bundle with Node.js.&lt;/p&gt;
+&lt;/aside&gt;&lt;h3 id="new-editor-apis"&gt;New editor APIs&lt;a class="nacara-heading-anchor"
+                       href="#new-editor-apis"
+                       aria-label="Link to this section"
+                       data-pagefind-ignore&gt;&lt;/a&gt;&lt;/h3&gt;
+&lt;p&gt;The editor features above needed more from the compiler. fable-standalone now gives:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;richer tooltips (&lt;a href="https://github.com/fable-compiler/Fable/issues/5088"&gt;Fable#5088&lt;/a&gt;),&lt;/li&gt;
+&lt;li&gt;go to definition (&lt;a href="https://github.com/fable-compiler/Fable/issues/5089"&gt;Fable#5089&lt;/a&gt;),&lt;/li&gt;
+&lt;li&gt;rename (&lt;a href="https://github.com/fable-compiler/Fable/issues/5101"&gt;Fable#5101&lt;/a&gt;),&lt;/li&gt;
+&lt;li&gt;full completion items (&lt;a href="https://github.com/fable-compiler/Fable/issues/5102"&gt;Fable#5102&lt;/a&gt;),&lt;/li&gt;
+&lt;li&gt;error codes (&lt;a href="https://github.com/fable-compiler/Fable/issues/5103"&gt;Fable#5103&lt;/a&gt;),&lt;/li&gt;
+&lt;li&gt;semantic highlighting (&lt;a href="https://github.com/fable-compiler/Fable/issues/5110"&gt;Fable#5110&lt;/a&gt;).&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;If you use fable-standalone in your own tool, version 4.0.0-beta.1 changes its API.&lt;/p&gt;
+&lt;p&gt;Try the new REPL at &lt;a href="https://fable.io/repl/"&gt;fable.io/repl&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;The code is on &lt;a href="https://github.com/fable-compiler/repl"&gt;GitHub&lt;/a&gt;, and issues and pull requests are welcome.&lt;/p&gt;
+</content>
+  </entry>
   <entry>
     <title>Fable.Ripple: reactive UI for Fable without a virtual DOM</title>
     <link href="https://mangelmaxime.fr/blog/2026/introducing-fable-ripple/" />
