@@ -16,7 +16,7 @@
     <published>2026-12-04T00:00:00Z</published>
     <updated>2026-12-04T00:00:00Z</updated>
     <category term="fable" />
-    <summary>The Fable REPL is rewritten with Fable.Ripple and CodeMirror. It can load libraries again, shows errors as you type, and has a light theme.</summary>
+    <summary>The Fable REPL is rewritten with Fable.Ripple and CodeMirror. It can load libraries again, shows errors as you type, and has light and dark themes.</summary>
     <content type="html" xml:base="https://mangelmaxime.fr/blog/2026/fable-repl-5/">&lt;p&gt;Fable compiles F# to JavaScript and other languages, and the &lt;a href="https://fable.io/repl/"&gt;Fable REPL&lt;/a&gt; lets you try it in your browser, with nothing to install.&lt;/p&gt;
 &lt;p&gt;I had wanted to rework the REPL for a long time. The previous version used an outdated build system, and it could no longer load external libraries, which limited the examples we could show. &lt;a href="https://github.com/microsoft/monaco-editor"&gt;Monaco&lt;/a&gt;, the editor from Visual Studio Code that it used, was also a pain to deal with.&lt;/p&gt;
 &lt;p&gt;This was also a good opportunity to use &lt;a href="https://github.com/fable-hub/Fable.Ripple"&gt;Fable.Ripple&lt;/a&gt;, my reactive UI library for Fable (&lt;a href="/blog/2026/introducing-fable-ripple/"&gt;the introduction post&lt;/a&gt;), on a medium-sized project, and to compare it with my experience building the previous REPL with &lt;a href="https://github.com/elmish/elmish"&gt;Elmish&lt;/a&gt;, together with Alfonso García-Caro, eight years ago.&lt;/p&gt;
